@@ -4,3 +4,16 @@ Characters/**/*.png
 Characters/**/*.gif
 Characters/**/*.webp
 Characters/**/*.txt
+
+node_modules/
+dist/
+*.blend1
+*.log
+checks/
+
+__pycache__/
+# Keep original family photographs and the imported skills archive local.
+/АНИСА.jpg
+/МУХАММАД.PNG
+/ОСМАН.PNG
+/melkiye-in-wonderland-main.zip

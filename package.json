@@ -1,0 +1,22 @@
+{
+  "name": "melkiye",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node tools/unit.mjs",
+    "test:production": "npm run build && node tools/offline.mjs && node tools/browsers.mjs",
+    "test:game": "node tools/physics.mjs && node tools/check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
+    "lucide-static": "^1.96.0",
+    "three": "^0.160.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^6.4.6"
+  }
+}

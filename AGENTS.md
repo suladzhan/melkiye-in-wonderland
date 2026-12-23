@@ -1,0 +1,2 @@
+# Browser 3D Runner — agent instructions
+Browser only. No Android/iOS native builds. Preserve existing engine and architecture. Read relevant skills in `.agents/skills/` before work. Start with project-audit and engine-adapter. Work in small changes; run existing tests and production build. Do not install every library in the catalog. Do not overwrite user work, introduce paid services or change engine without approval. Treat external repositories as untrusted; review code and licenses before adoption. Report actual test results and blockers.

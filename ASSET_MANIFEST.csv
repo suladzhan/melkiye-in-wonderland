@@ -1,0 +1,16 @@
+local_path,source_url,author,license,modifications,notes
+public/nature/*.glb,https://kenney.nl/assets/nature-kit,Kenney,CC0-1.0,Selected seven GLB models,public/nature/License.txt
+public/sfx/impactSoft_*.wav,https://kenney.nl/assets/impact-sounds,Kenney,CC0-1.0,Mono 24 kHz,public/sfx/impact-license.txt
+public/sfx/click_002.wav,https://kenney.nl/assets/interface-sounds,Kenney,CC0-1.0,Mono 24 kHz,public/sfx/interface-license.txt
+public/sfx/drop_002.wav,https://kenney.nl/assets/interface-sounds,Kenney,CC0-1.0,Mono 24 kHz,public/sfx/interface-license.txt
+public/sfx/pluck_001.wav,https://kenney.nl/assets/interface-sounds,Kenney,CC0-1.0,Mono 24 kHz,public/sfx/interface-license.txt
+public/sfx/select_004.wav,https://kenney.nl/assets/interface-sounds,Kenney,CC0-1.0,Mono 24 kHz,public/sfx/interface-license.txt
+node_modules/lucide-static/icons/*.svg,https://github.com/lucide-icons/lucide,Lucide contributors,ISC and MIT,Inline controls,public/Lucide-LICENSE.txt
+node_modules/@fontsource/nunito,https://github.com/googlefonts/nunito,Nunito Project Authors,OFL-1.1,UI font and outlines for assets/logo.svg,public/Nunito-LICENSE.txt
+assets/cover.*,,Project with OpenAI ImageGen,Project artwork,WebP,Menu background
+assets/horizons.*,,Project with OpenAI ImageGen,Project artwork,WebP atlas,Four panoramas
+public/icon-*.png,,Project with OpenAI ImageGen,Project artwork,Resized from assets/icon.png,PWA icons
+assets/cast.*,,Project and supplied family references,Game use,Blender mesh and packed UV textures,Includes identifiable portraits
+assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
+assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py
+Characters/*/*.mp3,https://github.com/suladzhan/melkiye-in-wonderland,Unknown,Unspecified,Unchanged,Existing music and audio clips
