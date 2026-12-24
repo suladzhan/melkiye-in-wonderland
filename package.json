@@ -8,7 +8,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node tools/unit.mjs",
     "test:production": "npm run build && node tools/offline.mjs && node tools/browsers.mjs",
-    "test:game": "node tools/physics.mjs && node tools/check.mjs"
+    "test:game": "node tools/physics.mjs && node tools/portraits.mjs && node tools/check.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",

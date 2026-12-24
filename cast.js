@@ -1,25 +1,15 @@
 import {bindBody,releaseBody} from './skinning.js'
-import {batchSolids} from './rendering.js'
 import * as THREE from 'three'
 import { loader } from './scenery.js'
 import castURL from './assets/cast.web.glb?url'
 
 const cast = new Map()
+const headTilt={Head1:.167,Head3:.091,Head5:.12}
+const portraitAngle={muhammad:.28,aklima:.09,anisa:.96,osman:.61,arslan_abdulla:.53}
 export async function loadCast() {
   const {scene} = await loader.loadAsync(castURL)
   for (const model of scene.children) {
     model.position.set(0,0,0)
-    model.traverse(o=>{
-      if(o.material?.map){
-        o.material.map.anisotropy=4
-        if(o.name.startsWith('Portrait')){
-          o.material=new THREE.MeshBasicMaterial({map:o.material.map,toneMapped:false})
-        }
-      }
-    })
-    const groups=[]
-    model.traverse(node=>{if(!node.isMesh)groups.push(node)})
-    for(const group of groups)batchSolids(group)
     cast.set(model.name,model)
   }
 }
@@ -39,12 +29,18 @@ export function portraits(renderer, ids) {
   renderer.setSize(320,320,false)
   const images = ids.map(id=>{
     const model = rider(id)
-    model.rotation.y = Math.PI - (id==='osman'?.46:.21)
-    const head = model.getObjectByName('Head'+ids.indexOf(id))
-    if(head)head.rotation.y = Math.PI-model.rotation.y
+    const angle=portraitAngle[id]
+    model.rotation.y = Math.PI-angle
+    model.traverse(o=>{
+      if(o.name.startsWith('Head')){
+        o.rotation.y=angle*.72
+        o.rotation.z=headTilt[o.name]??0
+      }
+    })
     stage.add(model)
-    camera.position.set(0,1.65,id==='arslan_abdulla'?5.05:4.23)
-    camera.lookAt(0,1.10,0)
+    const car=id==='arslan_abdulla'
+    camera.position.set(car ? -.14 : 0,car ? 1.97 : 1.65,car ? 6.32 : 4.23)
+    camera.lookAt(car ? -.14 : 0,car ? .9 : 1.076,0)
     renderer.render(stage,camera)
     const src = renderer.domElement.toDataURL()
     stage.remove(model)
@@ -55,36 +51,114 @@ export function portraits(renderer, ids) {
   return images
 }
 
+// Sample the actual sole once, in ankle coordinates. During the planted
+// half-stride, keep its lowest point on the road as the mount rolls and pitches.
+function pawContact(paw){
+  const foot=paw.children[0]
+  foot.updateMatrix()
+  const vertices=foot.geometry.attributes.position
+  const sole=[]
+  const v=new THREE.Vector3()
+  for(let i=0;i<vertices.count;i++){
+    v.fromBufferAttribute(vertices,i).applyMatrix4(foot.matrix)
+    if(v.y<-.274)sole.push(v.clone())
+  }
+  const transform=new THREE.Matrix4()
+  const rest=paw.position.y
+  return (height,lift)=>{
+    paw.position.y=rest
+    paw.updateMatrix()
+    transform.multiplyMatrices(paw.parent.matrix,paw.matrix)
+    const m=transform.elements
+    let min=Infinity
+    for(const p of sole)min=Math.min(min,m[1]*p.x+m[5]*p.y+m[9]*p.z+m[13])
+    paw.position.y+=(height-min)*(1-lift)/paw.parent.matrix.elements[5]
+  }
+}
+
 export function rig(model) {
   const parts = []
   model.traverse(o=>{
-    if (/^(Head|Torso|Arm|Paw|Wheel|Scarf)/.test(o.name)) parts.push(o)
+    const match=/^(Head|Torso|Arm|Elbow|Paw|Wheel|Chassis|Steer|Helm|Scarf|Bunny|Tail|Plait|Eyes|Ride|Snout)/.exec(o.name)
+    if(match)parts.push({node:o,kind:match[1],side:o.name.endsWith('L')?-1:1,base:o.position.y,
+      offset:o.name==='Paw0'||o.name==='Paw3'?0:Math.PI,
+      plant:match[1]==='Paw'?pawContact(o):null})
   })
   const driving = model.name==='arslan_abdulla'
   const running = model.name==='muhammad'
-  return ({time,distance,lean,duck,lift,pitch,land})=>{
-    const stride = distance*1.22
-    const wave = Math.sin(time*3.8)
-    model.rotation.z = -lean*(driving?.07:.24)
-    model.rotation.y = -lean*.29
-    model.rotation.x = pitch*.14 - land*.07
-    model.position.y = driving ? .012*wave :
-      (running ? .057*Math.abs(Math.sin(stride)) : .12+.085*wave)*(1-duck) - .09*land
-    for(const part of parts) {
-      const r=part.rotation
-      if(part.name.startsWith('Torso')){
-        r.x = -1.22*duck - .26*land - .09*lift + wave*.035
-        r.z = -.15*lean
-      } else if(part.name.startsWith('Head')){
-        r.x = .21*duck + .07*wave + .13*land
-        r.y = -.32*lean + .06*Math.sin(time*2)
-      } else if(part.name.startsWith('Arm')){
-        r.x = .16*Math.sin(stride)*Number(running) + lift*.78 - duck*.54
-        r.z = (part.name.endsWith('L')?-1:1)*lift*.62
-      } else if(part.name.startsWith('Paw')){
-        r.x = Math.cos(stride)*([0,3].includes(+part.name.at(-1))?1:-1)*.67*(1-lift) + lift*.84
-      } else if(part.name.startsWith('Wheel')) r.x=-distance/.31
-      else r.x = -.18+.15*Math.sin(time*11)-.22*lift
+  const flying=!driving&&!running
+  // Hip pitch and suspension travel are paired to clear the 1.55 m gate.
+  const [fold,travel]={osman:[.968,.058],aklima:[1.032,.058],muhammad:[1.055,.213],
+    anisa:[1.07,.151],arslan_abdulla:[0,0]}[model.name]
+  return ({time,distance=0,lean=0,duck=0,lift=0,pitch=0,land=0,still=false,preview=false})=>{
+    const stride=distance*1.14
+    const wave=still?0:Math.sin(time*3.35)
+    const glide=flying&&!preview&&!still
+    const breath=still?0:.018*Math.sin(time*2.9)
+    const nod=running&&!preview ? .027*Math.sin(2*stride) : breath
+    const dip=fold*duck+.131*land
+    const bounce=.029*Math.sin(stride)**2*(1-duck)
+    const bank=lean*(1-duck)
+    for(const {node,kind,side,base,offset,plant} of parts){
+      const r=node.rotation
+      switch(kind){
+        case 'Ride':
+          r.y=-lean*(driving ? .19 : .235)
+          r.z=-bank*(driving ? 0 : running ? .043 : .16)
+          r.x=.139*pitch-.059*land+(glide ? .021*wave*(1-duck) : 0)
+          node.position.y=base-travel*duck
+          if(flying&&!preview)node.position.y+=(.121+.067*wave)*(1-duck)-.076*land
+          if(running){
+            node.position.y+=bounce-.028*land
+            node.updateMatrix()
+          }
+          break
+        case 'Torso':
+          r.x=-dip-.063*lift+nod*(1-duck)
+          r.z=-bank*(driving ? .057 : .108)
+          break
+        case 'Head':
+          r.x=.69*duck+.057*land+breath-nod*.41
+          r.y=-.227*lean+(still?0:.053*Math.sin(time*1.67+Number(node.name.at(-1))))
+          r.z=.081*lean+(headTilt[node.name]??0)
+          break
+        case 'Eyes':{
+          const phase=(time+Number(node.name[4])*.553)%3.86
+          node.morphTargetInfluences[0]=still?0:Math.max(0,1-Math.abs(phase-2.39)/.092)
+          break
+        }
+        case 'Arm':
+          r.x=dip*(running?1.01:1.19)+.228*lift-nod
+          r.z=side*(.36*duck+.223*lift)+(driving ? .1*lean : 0)
+          r.y=-side*.265*duck
+          break
+        case 'Elbow':
+          r.x=.142*lift+.102*duck+(driving?side*lean*.071:0)
+          break
+        case 'Snout':
+          node.position.y=base-.17*duck-.018*land
+          break
+        case 'Paw':{
+          const step=stride+offset
+          r.x=.51*Math.sin(step)*(1-lift)*(1-duck)+.69*lift
+          node.scale.y=1-.451*duck
+          const swing=Math.max(0,-Math.cos(step))*.096*(1-duck)
+          plant(preview ? 0 : swing,lift)
+          break
+        }
+        case 'Chassis':
+          node.position.y=base+(preview?0:.014*wave+.009*Math.sin(distance*.87))
+          r.z=lean*.047
+          r.x=preview?0:.009*wave
+          break
+        case 'Steer':r.y=-lean*.242;break
+        case 'Wheel':r.x=-distance/.293;break
+        case 'Helm':r.z=-lean*.324;break
+        case 'Scarf':r.x=-.18+.117*wave-.22*lift+dip;r.y=-.28*lean;break
+        case 'Plait':r.z=side*(.025*wave+.092*lift)+.056*lean;r.x=.187*duck+.016*wave;break
+        case 'Tail':r.z=side*(.058*wave+.19*lift)+.12*lean;r.x=-.53*duck+.082*wave;break
+        case 'Bunny':r.z=.16*lean;r.x=.057*wave-.162*pitch;break
+      }
     }
   }
 }

@@ -19,7 +19,7 @@ function borrow(key){return pool.get(key)?.pop()}
 // Игроки: Мухаммад (Дубай-капибара),
 // Аклима (стол-летун в конфетном мире), Аниса (рожок мороженого),
 // Осман (мальчик на метле в небе у Хогвартса, собирает крылатые кристаллы),
-// Абдулла & Арслан (двое в красном Mercedes-кабриолете по Стамбулу,
+// Абдулла & Арслан (двое в бирюзовом лоурайдере по Стамбулу,
 // режим только-смена-полосы, собирают молнии).
 // Каждый персонаж задаёт собственное небо, землю, скайлайн, модель,
 // собираемый предмет и три типа препятствий.
@@ -1197,7 +1197,7 @@ function startGame() {
   elapsed = landing = duck = laneVelocity = accumulator = 0;
   tip.textContent = currentCharacter.mode ? '← →  Меняй полосу' : '← →  Полосы    ↑ Прыжок    ↓ Подкат';
   tip.hidden = false;
-  camera.position.set(0,3.85,6.1);
+  camera.position.set(0,3.85,currentCharacter.mode ? 7.42 : currentCharacter.id==='osman' ? 7.06 : 6.48);
   oranges = 0;
   distance = 0;
   speed = START_SPEED;
@@ -1465,7 +1465,7 @@ function update(dt) {
   }
   duck = isSliding ? THREE.MathUtils.smoothstep(Math.min(slideTime,SLIDE_DURATION-slideTime),0,.115) : 0;
   pose({time:elapsed,distance,lean,duck,lift,pitch:Math.sin(phase*Math.PI*2),
-        land:Math.sin(Math.PI*landing/.22)});
+        land:Math.sin(Math.PI*landing/.22),still:reduceMotion.matches});
   camera.position.x += (player.position.x*.48-camera.position.x)*(1-Math.exp(-dt*6));
   camera.position.y = 3.85+(reduceMotion.matches?0:.29*lift-.2*duck);
   camera.lookAt(camera.position.x*.7,1.15+.16*lift,-6.8);

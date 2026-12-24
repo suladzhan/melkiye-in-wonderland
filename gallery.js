@@ -1,10 +1,9 @@
 import * as THREE from 'three'
 import {releaseBody} from './skinning.js'
-import {rider} from './cast.js'
+import {rider,rig} from './cast.js'
 import zoomIcon from 'lucide-static/icons/zoom-in.svg?raw'
 
-// The main WebGL context is idle during selection. Draw on demand and copy
-// the result into the dialog instead of keeping a second GPU context alive.
+// Share the game context. Only advance the preview while the dialog is open.
 export function setupGallery(renderer,choose){
   const dialog=document.querySelector('#viewer')
   const canvas=dialog.querySelector('canvas')
@@ -18,39 +17,56 @@ export function setupGallery(renderer,choose){
   const rim=new THREE.DirectionalLight(0xffe1c1,2.6)
   rim.position.set(2,5,-3)
   scene.add(key,rim,new THREE.HemisphereLight(0xffffff,0xffe6ce,1.65))
-  let model,id,angle,drag
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  const viewport=new THREE.Vector2()
+  let model,id,angle,drag,pose,frame,start,last
   function draw(){
     if(!model)return
+    const now=performance.now()
+    last=now
+    pose({time:(now-start)/1000,preview:true,still:still.matches})
     const zoom=Number(range.value)
-    const size=(id==='arslan_abdulla'?1.92:1.26)/zoom
-    const centers={anisa:1.84,osman:1.56,muhammad:1.8,aklima:1.54,arslan_abdulla:1.35}
-    const y=1.07+(centers[id]-1.07)*Math.min(1,(zoom-1)/1.42)
-    camera.position.set(0,y+.74/zoom,6)
-    camera.lookAt(0,y,0)
+    const car=id==='arslan_abdulla'
+    const size=(car?2.02:id==='osman'?1.48:1.22)/zoom
+    const centers={anisa:1.818,osman:1.591,muhammad:1.834,aklima:1.625,arslan_abdulla:1.274}
+    const mix=Math.min(1,(zoom-1)/1.48)
+    const y=THREE.MathUtils.lerp(car?.904:1.081,centers[id],mix)
+    const x=id==='aklima'?mix*(-.106*Math.cos(angle)+.093*Math.sin(angle)):0
+    camera.position.set(x,y+.95/zoom,6)
+    camera.lookAt(x,y,0)
     camera.top=camera.right=size
     camera.bottom=camera.left=-size
     camera.updateProjectionMatrix()
     model.rotation.y=Math.PI+angle
-    renderer.setSize(670,670,false)
+    if(renderer.getSize(viewport).x!==670||viewport.y!==670)renderer.setSize(670,670,false)
     renderer.render(scene,camera)
     context.clearRect(0,0,canvas.width,canvas.height)
     context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height)
+  }
+  function preview(now){
+    if(!dialog.open)return
+    if(!document.hidden&&!still.matches&&now-last>=1000/30)draw()
+    frame=requestAnimationFrame(preview)
   }
   function show(c,tone){
     id=c.id
     model=rider(id)
     scene.add(model)
-    angle=0
+    pose=rig(model)
+    start=performance.now()
+    angle={anisa:-.86,osman:-.48,arslan_abdulla:-.61}[id]??0
     range.value='1'
     dialog.style.setProperty('--tone',tone)
     dialog.querySelector('h2').textContent=c.name
     dialog.showModal()
     draw()
+    frame=requestAnimationFrame(preview)
   }
   dialog.addEventListener('close',()=>{
+    cancelAnimationFrame(frame)
     scene.remove(model)
     releaseBody(model)
-    drag=model=null
+    drag=model=pose=null
     renderer.setSize(innerWidth,innerHeight)
     // Resizing the renderer clears the drawing buffer.
     if(dialog.returnValue==='play')choose(id)
