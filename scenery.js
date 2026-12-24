@@ -44,9 +44,9 @@ const routes = {
     ['candy','sweets'],['flowers','cupcake'],['garden','macarons'],['cupcake','garden']
   ],
   hogwarts:[
-    ['island','lanterns'],['candles','clock'],['forest','island'],['orrery','candles'],
-    ['lanterns','hogwarts'],['forest','lanterns'],['clock','forest'],['island','orrery'],
-    ['candles','island'],['hogwarts','lanterns'],['forest','island'],['lanterns','forest']
+    ['island','clock'],['orrery','island'],['cloud','hogwarts'],['clock','cloud'],
+    ['cloud','orrery'],['hogwarts','island'],['clock','cloud'],['island','orrery'],
+    ['hogwarts','cloud'],['island','clock'],['orrery','cloud'],['cloud','island']
   ],
   istanbul:[
     ['yacht','grove'],['water','istanbul'],['ferry','bazaar'],['water','grove','bridge'],
@@ -118,21 +118,14 @@ export function roadside(kind,side,props){
   }
   switch(kind){
     case 'clock':case 'hogwarts':
-      float(add(kind,9.6,-1,.91,1.17),.25,.73)
-      float(add('lantern',5.51,2,.54,2.84),.49,1.1)
+      add(kind,11.8,-1,1.4,-5.6)
       break
-    case 'lanterns':
-      for(let k=0;k<5;k++) float(add('lantern',5.7+k*1.7,k*2-4,.4+.19*(k%3),.91+k*1.058),.53,.76+k*.19)
+    case 'cloud':
+      float(add(0,13,-3,1.3,-9),.32,.62)
       break
     case 'island':
-      float(add(1,7.2,0,1.37,1.87),.38,.91)
-      float(add(1,14.3,-3,.92,4.28),.48,.8)
-      break
-    case 'forest':
-      for(let k=0;k<6;k++)add('tree_pineRoundA',5.5+(k%3)*2,k*1.8-4.5,.67+.3*(k%3),-.86,k)
-      break
-    case 'candles':
-      for(let k=0;k<4;k++)float(add(0,5.21+k*.91,3*k-4,1.14,.4+k*.64),.27,.81+k*.31)
+      float(add(0,8,0,1.37,-6.2),.38,.91)
+      float(add(0,15,-4,.92,.18),.48,.8)
       break
     case 'orrery':
       float(add('orrery',7.4,0,1.18,1.96),.34,.85,.54)

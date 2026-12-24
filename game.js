@@ -26,7 +26,7 @@ function borrow(key){return pool.get(key)?.pop()}
 // =============================================================
 
 import { enableEffects, setEffectVolume, sound } from './effects.js';
-import { loadAtlas, landscape, followRoad } from './landscape.js';
+import { landscape, followRoad } from './landscape.js';
 import { loadScenery, itinerary, roadside, drift } from './scenery.js';
 import * as THREE from 'three';
 import { loadCast, portraits, rider, rig } from './cast.js';
@@ -268,7 +268,7 @@ async function init() {
   THREE.DefaultLoadingManager.onProgress=(_,loaded,total)=>{
     document.querySelector('#btn-start span').textContent=Math.round(loaded/total*100)+'%';
   };
-  await Promise.all([loadCast(),loadScenery(),loadAtlas(),loadHazards()]);
+  await Promise.all([loadCast(),loadScenery(),loadHazards()]);
   THREE.DefaultLoadingManager.onProgress=undefined;
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1a0e22); // нейтральный фон до выбора героя
@@ -375,8 +375,8 @@ function applyCharacter(char) {
   fill.position.set(-5,8,6);
   scene.add(fill);
   themeRefs.lights.push(fill);
-  themeRefs.sky=landscape(scene,char.theme);
-  const pathBuilders={dubai:buildHighway, candy:buildCandyPath, hogwarts:buildHogwartsPath, istanbul:buildIstanbulHighway};
+  themeRefs.sky=landscape(scene,char.theme,char.id);
+  const pathBuilders={dubai:buildHighway, candy:buildCandyPath, hogwarts:()=>[], istanbul:buildIstanbulHighway};
   themeRefs.groundMeshes=pathBuilders[char.theme]();
   themeRefs.groundMeshes.forEach(followRoad);
 
@@ -396,7 +396,7 @@ function applyCharacter(char) {
 }
 
 function removeThemeFromScene() {
-  if (themeRefs.sky) { scene.remove(themeRefs.sky); themeRefs.sky = null; }
+  if (themeRefs.sky) { themeRefs.sky.userData.release(); scene.remove(themeRefs.sky); themeRefs.sky = null; }
   for (const m of themeRefs.groundMeshes) scene.remove(m);
   themeRefs.groundMeshes.length = 0;
 
@@ -632,85 +632,6 @@ function buildCandyPath() {
 }
 
 // =============================================================
-// Магическая облачная дорожка (Осман / Хогвартс) — Осман летит ПО НЕБУ,
-// под ним — мягкая периwinкл-облачная подложка с белыми бликами
-// и тёплой золотисто-голубой руной-разметкой полос
-// =============================================================
-function buildHogwartsPath() {
-  const refs = [];
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 1024;
-  const g = c.getContext('2d');
-
-  // Светлая лилово-голубая облачная база с яркой центральной полосой
-  const grad = g.createLinearGradient(0, 0, c.width, 0);
-  grad.addColorStop(0,   '#6e72a8');   // мягкие края
-  grad.addColorStop(0.2, '#9498c4');
-  grad.addColorStop(0.5, '#bcc0e0');   // светящийся центр пути
-  grad.addColorStop(0.8, '#9498c4');
-  grad.addColorStop(1,   '#6e72a8');
-  g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
-
-  // Пухлые облачные клочки — мягкие белые радиальные градиенты
-  for (let i = 0; i < 60; i++) {
-    const x = Math.random() * c.width, y = Math.random() * c.height;
-    const r = 25 + Math.random() * 55;
-    const cg = g.createRadialGradient(x, y, 0, x, y, r);
-    cg.addColorStop(0, `rgba(255,255,255,${0.14 + Math.random() * 0.18})`);
-    cg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = cg;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  // Сияющие звёздочки-блики
-  for (let i = 0; i < 220; i++) {
-    g.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.5})`;
-    g.beginPath();
-    g.arc(Math.random() * c.width, Math.random() * c.height,
-      0.5 + Math.random() * 0.9, 0, Math.PI * 2);
-    g.fill();
-  }
-  // Разметка полос на небесной дорожке намеренно отсутствует —
-  // под Османа это «открытое небо», без линий.
-
-  groundTexture = new THREE.CanvasTexture(c);
-  groundTexture.colorSpace = THREE.SRGBColorSpace;
-  groundTexture.wrapS = THREE.ClampToEdgeWrapping;
-  groundTexture.wrapT = THREE.RepeatWrapping;
-  groundTexture.repeat.set(1, 50);
-  groundTexture.anisotropy = 8;
-
-  const path = new THREE.Mesh(
-    new THREE.PlaneGeometry(8, 400, 1, 200),
-    new THREE.MeshStandardMaterial({
-      map: groundTexture, roughness: 0.75, color: 0xffffff,
-      emissive: 0x5862a8, emissiveIntensity: 0.28,
-    }));
-  path.rotation.x = -Math.PI / 2;
-  scene.add(path); refs.push(path);
-
-  // Облачные «обочины» — чуть бледнее основной полосы
-  const cloudEdge = new THREE.MeshStandardMaterial({
-    color: 0xa8acd0, roughness: 0.95,
-    emissive: 0x4a5290, emissiveIntensity: 0.15 });
-  for (const sx of [-4.5, 4.5]) {
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 400, 1, 200), cloudEdge);
-    sh.rotation.x = -Math.PI / 2;
-    sh.position.set(sx, -0.005, 0);
-    scene.add(sh); refs.push(sh);
-  }
-
-  // Дальняя ватная «бездна» вокруг — гораздо светлее, чтоб не было «дыры» в чёрное
-  const mist = new THREE.Mesh(
-    new THREE.PlaneGeometry(160, 400, 1, 200),
-    new THREE.MeshStandardMaterial({ color: 0x3a4078, roughness: 1.0 }));
-  mist.rotation.x = -Math.PI / 2;
-  mist.position.y = -0.04;
-  scene.add(mist); refs.push(mist);
-
-  return refs;
-}
-
-// =============================================================
 // Шоссе по набережной Стамбула (Абдулла и Арслан) —
 // современный асфальт с пунктирной разметкой, бетонные обочины,
 // слева — синяя гладь Босфора, справа — зелёная парковая полоса
@@ -802,7 +723,7 @@ function buildTemplatesForCharacter(char) {
   templates.player = rider(char.id);
   templates.collect = char.collect.model;
   templates.side = {
-    dubai: [], hogwarts: [buildHogwartsCandle,buildFloatingIsland],
+    dubai: [], hogwarts: [buildFloatingIsland],
     istanbul: [buildPromenadeLamp], candy: [buildLollipop,buildCottonCandyBush]
   }[char.theme];
 }
@@ -843,33 +764,6 @@ function buildCottonCandyBush() {
 // =============================================================
 // Боковая среда: Хогвартс (парящая свеча / гнутое дерево / башенка)
 // =============================================================
-function buildHogwartsCandle() {
-  const g = new THREE.Group();
-  const waxMat = new THREE.MeshStandardMaterial({ color: 0xf4e4c4, roughness: 0.7 });
-  const flameMat = new THREE.MeshStandardMaterial({
-    color: 0xffc070, emissive: 0xff8a20, emissiveIntensity: 1.9,
-    transparent: true, opacity: 0.9 });
-  // Кластер из 3-4 парящих свечей на разной высоте
-  const n = 3 + Math.floor(Math.random() * 2);
-  for (let i = 0; i < n; i++) {
-    const x = (Math.random() - 0.5) * 0.7;
-    const z = (Math.random() - 0.5) * 0.6;
-    const y = 1.3 + i * 0.6 + Math.random() * 0.3;
-    const candle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.1, 0.6, 12), waxMat);
-    candle.position.set(x, y, z); g.add(candle);
-    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), flameMat);
-    flame.scale.set(1, 1.8, 1);
-    flame.position.set(x, y + 0.38, z); g.add(flame);
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 10, 8),
-      new THREE.MeshBasicMaterial({
-        color: 0xffc070, transparent: true, opacity: 0.22 }));
-    halo.position.set(x, y + 0.38, z); g.add(halo);
-  }
-  return g;
-}
-
 function buildFloatingIsland() {
   // Парящий скальный обломок с мини-башенкой — заменяет дерево,
   // потому что мы летим в небе и наземные деревья не вяжутся
@@ -978,6 +872,7 @@ function buildPlayer(char) {
   scene.add(shadow);
   player.userData.shadow = shadow;
   themeRefs.shadow = shadow;
+  shadow.visible=char.id!=='osman';
 
   player.position.set(LANES[playerLane], PLAYER_BASE_Y, 0);
   scene.add(player);
@@ -1195,7 +1090,7 @@ function startGame() {
   nextRow=createTrack(seed,!!currentCharacter.mode);
   district=itinerary(currentCharacter,seed);
   elapsed = landing = duck = laneVelocity = accumulator = 0;
-  tip.textContent = currentCharacter.mode ? '← →  Меняй полосу' : '← →  Полосы    ↑ Прыжок    ↓ Подкат';
+  tip.textContent = currentCharacter.id==='osman' ? '↑ Взлететь   ↓ Нырнуть   ← → В сторону' : currentCharacter.mode ? '← →  Меняй полосу' : '← →  Полосы    ↑ Прыжок    ↓ Подкат';
   tip.hidden = false;
   camera.position.set(0,3.85,currentCharacter.mode ? 7.42 : currentCharacter.id==='osman' ? 7.06 : 6.48);
   oranges = 0;
@@ -1318,7 +1213,7 @@ function spawnSideBuildings(z) {
 function checkCollision() {
   const px = player.position.x, py = player.position.y, pz = player.position.z;
   const playerW = currentCharacter.mode ? 1.55 : .82, playerD = currentCharacter.mode ? 2.46 : 1.16;
-  const playerH = 1.94 - .64*duck;
+  const playerH = currentCharacter.id==='osman' ? 2.05 : 1.94 - .64*duck;
   const playerYCenter = py + playerH/2;
   const pMinX = px - playerW / 2, pMaxX = px + playerW / 2;
   const pMinZ = pz - playerD / 2, pMaxZ = pz + playerD / 2;
@@ -1452,19 +1347,29 @@ function update(dt) {
   player.position.x += laneVelocity*dt;
   const lean = THREE.MathUtils.clamp(laneVelocity/17,-1,1);
   landing = Math.max(0,landing-dt);
+  const flight=currentCharacter.id==='osman';
   if(isJumping){
     jumpTime = Math.min(JUMP_DURATION,jumpTime+dt);
-    if(jumpTime>=JUMP_DURATION){ isJumping=false; landing=.22; sound('land'); }
+    if(jumpTime>=JUMP_DURATION){ isJumping=false; if(!flight){landing=.22; sound('land');} }
   }
   const phase = isJumping ? jumpTime/JUMP_DURATION : 0;
-  const lift = 4*phase*(1-phase);
+  let lift = 4*phase*(1-phase);
   player.position.y = PLAYER_BASE_Y + JUMP_HEIGHT*lift;
   if(isSliding){
     slideTime+=dt;
     if(slideTime>=SLIDE_DURATION) isSliding=false;
   }
   duck = isSliding ? THREE.MathUtils.smoothstep(Math.min(slideTime,SLIDE_DURATION-slideTime),0,.115) : 0;
-  pose({time:elapsed,distance,lean,duck,lift,pitch:Math.sin(phase*Math.PI*2),
+  let pitch=Math.sin(phase*Math.PI*2)
+  if(flight){
+    const t=isSliding ? slideTime/SLIDE_DURATION : phase
+    const sign=isSliding ? -1 : 1
+    player.position.y=sign*2.12*Math.sin(Math.PI*t)**2
+    pitch=sign*Math.sin(2*Math.PI*t)
+    lift=player.position.y/2.12
+    duck=0
+  }
+  pose({time:elapsed,distance,lean,duck,lift:flight?0:lift,pitch,
         land:Math.sin(Math.PI*landing/.22),still:reduceMotion.matches});
   camera.position.x += (player.position.x*.48-camera.position.x)*(1-Math.exp(-dt*6));
   camera.position.y = 3.85+(reduceMotion.matches?0:.29*lift-.2*duck);

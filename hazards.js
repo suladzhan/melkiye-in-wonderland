@@ -1,3 +1,4 @@
+import {designs,prop} from './props.js'
 ﻿import * as THREE from 'three'
 import {loader,shadowStamp} from './scenery.js'
 import {followRoad} from './landscape.js'
@@ -9,7 +10,7 @@ const sets={
   dubai:{low:['roadDrum'],mid:['roadGate'],wide:cars},
   istanbul:{wide:cars},
   candy:{low:['berry'],mid:['taffy'],wide:['cake']},
-  hogwarts:{low:['orb'],mid:['runeGate'],wide:['trunk']}
+  hogwarts:{low:[],mid:[],wide:[]}
 }
 export const bounds={
   low:{w:.87,h:1,d:.85},
@@ -48,17 +49,29 @@ function sign(up){
 export async function loadHazards(){
   const {scene}=await loader.loadAsync(hazardUrl)
   const arrows={low:sign(true),mid:sign(false)}
-  for(const model of [...scene.children]){
+  const extras=[]
+  for(const [theme,kinds] of Object.entries(designs)){
+    for(const [kind,names] of Object.entries(kinds)){
+      for(const name of names){
+        const mesh=prop(name)
+        mesh.name=name
+        extras.push(mesh)
+        sets[theme][kind].push(name)
+      }
+    }
+  }
+  for(const model of [...scene.children,...extras]){
     const id=model.name
     const group=new THREE.Group()
     model.position.set(0,0,0)
     group.add(model)
     const type=Object.entries(sets).flatMap(([,v])=>Object.entries(v)).find(([,names])=>names.includes(id))?.[0]
+    if(!type)continue
     if(arrows[type])group.add(arrows[type].clone())
     const shade=shadowStamp()
     shade.position.y=.019
     shade.scale.set(type==='low'?1.64:2.82,cars.includes(id)?4.34:type==='wide'?2.74:1.37,1)
-    group.add(shade)
+    if(!Object.values(designs.hogwarts).flat().includes(id))group.add(shade)
     followRoad(group)
     group.traverse(o=>{o.userData.shared=true})
     models.set(id,group)
@@ -73,14 +86,14 @@ export function hazard(theme,type,variant,borrow){
   if(cached)return cached
   const mesh=models.get(id).clone()
   return {mesh,type,key,mark:mesh.getObjectByName('Hint'),object:mesh.children[0],
-    hitbox:id==='cake'?{...bounds.wide,d:1.74}:id==='trunk'?{...bounds.wide,d:1.33}:bounds[type]}
+    hitbox:type==='wide'&&!cars.includes(id)?{...bounds.wide,d:1.74}:bounds[type]}
 }
 
 export function moveHazard(item,advance,time){
   item.mesh.position.z+=advance
   if(item.mark)item.mark.position.y=(item.type==='low'?1.58:2.72)+.079*Math.sin(5*time)
-  if(item.object.name==='orb'){
-    item.object.rotation.y=.54*Math.sin(4*time)
+  if(['owl','bat','saturn','comet','airship','vortex','cloudburst'].includes(item.object.name)){
+    item.object.rotation.y=.13*Math.sin(4*time)
     item.object.position.y=.055+.055*Math.sin(3*time)
   }
 }
