@@ -1,3 +1,4 @@
+import {prepareCollectibles, createPickupSparks} from './collectibles.js';
 import {loadHazards,hazard,impact,moveHazard} from './hazards.js';
 import {releaseBody} from './skinning.js'
 import {setupGallery} from './gallery.js';
@@ -17,9 +18,9 @@ function borrow(key){return pool.get(key)?.pop()}
 // Мелкие в мире чудес — мульти-персонажный 3D-раннер на Three.js
 // Игроки: Мухаммад (Дубай-капибара),
 // Аклима (стол-летун в конфетном мире), Аниса (рожок мороженого),
-// Осман (мальчик на метле в небе у Хогвартса, собирает золотые слитки),
+// Осман (мальчик на метле в небе у Хогвартса, собирает крылатые кристаллы),
 // Абдулла & Арслан (двое в красном Mercedes-кабриолете по Стамбулу,
-// режим только-смена-полосы, собирают пачки денег).
+// режим только-смена-полосы, собирают молнии).
 // Каждый персонаж задаёт собственное небо, землю, скайлайн, модель,
 // собираемый предмет и три типа препятствий.
 // =============================================================
@@ -104,8 +105,8 @@ const audio = {
   setSources(bgSrc, gameoverSrc) {
     if (!this.bg || !this.gameover) return;
     if (this.bg.getAttribute('src') !== bgSrc) {
+      // Respect preload="none" when muted, including during offline play.
       this.bg.src = bgSrc;
-      this.bg.load();
     }
     // gameoverSrc может быть null/undefined — у героя нет звука поражения
     if (gameoverSrc) {
@@ -166,7 +167,7 @@ const CHARACTERS = {
       bg: 'Characters/Мухаммад/muhammad_main_sound.mp3',
       
     },
-    collect: { icon: '🍊' },
+    collect: { name: 'Солнечная звезда', color: 0xffbd13 },
   },
   aklima: {
     id: 'aklima', name: 'Аклима',
@@ -174,7 +175,7 @@ const CHARACTERS = {
     audio: {
       bg: 'Characters/Аклима/aklima_main_sound.mp3',
     },
-    collect: { icon: '🍉' },
+    collect: { name: 'Конфета', color: 0x21f9ed },
   },
   anisa: {
     id: 'anisa', name: 'Аниса',
@@ -182,7 +183,7 @@ const CHARACTERS = {
     audio: {
       bg: 'Characters/Аниса/anisa_main_sound.mp3',
     },
-    collect: { icon: '🍦' },
+    collect: { name: 'Сердечко', color: 0xff498c },
   },
   osman: {
     id: 'osman', name: 'Осман',
@@ -190,7 +191,7 @@ const CHARACTERS = {
     audio: {
       bg: 'Characters/Осман/osman_main_sound.mp3',
     },
-    collect: { icon: '🪙' },
+    collect: { name: 'Крылатый кристалл', color: 0x54cbff },
   },
   arslan_abdulla: {
     id: 'arslan_abdulla', name: 'Абдулла и Арслан',
@@ -199,7 +200,7 @@ const CHARACTERS = {
     audio: {
       bg: 'Characters/Абдулла и Арслан/Abdulla&Arslan_mainsound.mp3',
     },
-    collect: { icon: '💵' },
+    collect: { name: 'Молния', color: 0xfff236 },
   },
 };
 const CHARACTER_ORDER = ['muhammad', 'aklima', 'anisa', 'osman', 'arslan_abdulla'];
@@ -210,7 +211,7 @@ let player, pose;
 let elapsed = 0, landing = 0, duck = 0, laneVelocity = 0, accumulator = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tip = document.getElementById('tip');
-const sparkGeometry = new THREE.OctahedronGeometry(.098);
+let sparks;
 
 let playerLane = 1;
 let playerTargetX = LANES[1];
@@ -226,7 +227,6 @@ let currentCharacter = null;
 const activeObstacles = [];
 const activeOranges = [];
 const sideBuildings = [];
-const particles = [];
 let farthestRowZ = 0;
 let farthestBuildingZ = 0;
 let groundTexture = null;
@@ -301,6 +301,8 @@ async function init() {
   setupSettings();
   setupPause();
   setupVisibility();
+  prepareCollectibles(renderer,Object.values(CHARACTERS));
+  sparks=createPickupSparks(scene);
   buildCharacterGrid();
   onResize();
   document.querySelector('#btn-start span').textContent = 'Играть';
@@ -340,7 +342,7 @@ function applyCharacter(char) {
   pickups?.dispose();
   const resources = new Set();
   const collect = o => {
-    if (o.userData.shared || o.geometry===sparkGeometry) return;
+    if (o.userData.shared) return;
     if (o.geometry) resources.add(o.geometry);
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const material of materials) if(material){
@@ -361,7 +363,10 @@ function applyCharacter(char) {
 
   currentCharacter = char;
   bestScore = save.best(char.bestKey);
-  document.getElementById('hud-collect-icon').textContent = char.collect.icon;
+  for(const icon of document.querySelectorAll('#hud .collect-icon, #pause-panel .collect-icon, #gameover-screen .collect-icon')){
+    icon.src=char.collect.icon;
+    icon.alt=char.collect.name;
+  }
   document.getElementById('best-score-start').textContent = maxBestScore();
 
   // Свет/небо/туман — зависят от темы
@@ -378,8 +383,6 @@ function applyCharacter(char) {
   // Шаблоны спавнов под выбранного героя
   buildTemplatesForCharacter(char);
   templates.side = templates.side.map(f=>variants(f));
-  batchSolids(templates.collect,true);
-  themeAssets.add(templates.collect);
 
   // Игрок и его тень
   followRoad(templates.collect);
@@ -406,11 +409,10 @@ function clearActiveSpawns() {
   activeObstacles.forEach(recycle);
   activeOranges.forEach(recycle);
   sideBuildings.forEach(recycle);
-  for (const p of particles) { scene.remove(p.mesh); p.mesh.material.dispose?.(); }
+  sparks.clear();
   activeObstacles.length = 0;
   activeOranges.length = 0;
   sideBuildings.length = 0;
-  particles.length = 0;
 }
 
 // =============================================================
@@ -798,252 +800,13 @@ function buildIstanbulHighway() {
 // =============================================================
 function buildTemplatesForCharacter(char) {
   templates.player = rider(char.id);
-  if (char.theme === 'dubai') {
-    templates.collect = buildOrange();
-    templates.side = [];
-  } else if (char.theme === 'hogwarts') {
-    // Хогвартс — мальчик на метле летит по небу, золотые слитки,
-    // препятствия: магическая сфера (прыжок), высокое облако (подкат),
-    // грозовая туча (смена полосы).
-    templates.collect = buildGoldBar();
-    templates.side = [buildHogwartsCandle, buildFloatingIsland];
-  } else if (char.theme === 'istanbul') {
-    // Стамбул — двое мальчиков в красном Mercedes-кабриолете на шоссе
-    // вдоль Босфора. Режим только-смена-полосы: low/mid не спавнятся,
-    // wide — фабрика случайных моделей машин.
-    templates.collect = buildMoneyStack();
-    templates.side = [buildPromenadeLamp];
-  } else {
-    // Конфетный мир — общие препятствия и окружение
-    templates.collect = char.id === 'anisa' ? buildEskimo() : buildWatermelonSlice();
-    templates.side = [buildLollipop, buildCottonCandyBush];
-  }
+  templates.collect = char.collect.model;
+  templates.side = {
+    dubai: [], hogwarts: [buildHogwartsCandle,buildFloatingIsland],
+    istanbul: [buildPromenadeLamp], candy: [buildLollipop,buildCottonCandyBush]
+  }[char.theme];
 }
 
-// =============================================================
-function buildOrange() {
-  const orange = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 16, 12),
-    new THREE.MeshStandardMaterial({
-      color: 0xff8c1a, roughness: 0.55,
-      emissive: 0x6a2400, emissiveIntensity: 0.35 }));
-  orange.add(body);
-  const leaf = new THREE.Mesh(
-    new THREE.ConeGeometry(0.09, 0.18, 6),
-    new THREE.MeshStandardMaterial({ color: 0x4d7a2e, roughness: 0.7 }));
-  leaf.position.set(0.05, 0.32, 0); leaf.rotation.z = -0.6; orange.add(leaf);
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.015, 0.02, 0.06, 6),
-    new THREE.MeshStandardMaterial({ color: 0x3d2a14 }));
-  stem.position.set(0, 0.34, 0); orange.add(stem);
-  return orange;
-}
-
-function buildWatermelonSlice() {
-  // Полноценная D-образная долька: толстый зелёный «корпус», на передней
-  // и задней гранях — концентрические слои (светло-зелёная прослойка,
-  // белая, красная мякоть с семечками).
-  const slice = new THREE.Group();
-  const DEPTH = 0.20;
-
-  // Половинка-диск (плоская грань = диаметр, дуга = корка)
-  function halfDiscShape(radius) {
-    const s = new THREE.Shape();
-    s.moveTo(-radius, 0);
-    s.lineTo(radius, 0);
-    s.absarc(0, 0, radius, 0, Math.PI, false);
-    return s;
-  }
-  function makeLayer(radius, color, z, depth) {
-    const geo = new THREE.ExtrudeGeometry(halfDiscShape(radius),
-      { depth, bevelEnabled: false, curveSegments: 24 });
-    const m = new THREE.Mesh(geo,
-      new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
-    m.position.z = z;
-    return m;
-  }
-
-  // Зелёная корка — основной 3D-блок (виден со всех сторон, включая бок)
-  slice.add(makeLayer(0.36, 0x2c5e1a, -DEPTH / 2, DEPTH));
-  // На передней и задней гранях — концентрические венчики:
-  // светло-зелёная прослойка → белая → красная мякоть.
-  const FRONT_Z = DEPTH / 2 + 0.001;
-  const BACK_Z  = -DEPTH / 2 - 0.006;
-  slice.add(makeLayer(0.33, 0x8fc962, FRONT_Z,         0.005));
-  slice.add(makeLayer(0.30, 0xfff2d8, FRONT_Z + 0.005, 0.005));
-  slice.add(makeLayer(0.275, 0xff4760, FRONT_Z + 0.010, 0.005));
-  slice.add(makeLayer(0.33, 0x8fc962, BACK_Z,          0.005));
-  slice.add(makeLayer(0.30, 0xfff2d8, BACK_Z - 0.005,  0.005));
-  slice.add(makeLayer(0.275, 0xff4760, BACK_Z - 0.010, 0.005));
-
-  // Семечки на ОБОИХ красных лицах
-  const seedMat = new THREE.MeshStandardMaterial({ color: 0x1a0e08, roughness: 0.6 });
-  for (const zSign of [-1, 1]) {
-    const zPos = zSign === 1 ? FRONT_Z + 0.018 : BACK_Z - 0.018;
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI * 0.18 + (i / 6) * Math.PI * 0.64;
-      const r = 0.10 + (i % 2) * 0.08;
-      const seed = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 5), seedMat);
-      seed.scale.set(0.7, 1.5, 0.5);
-      seed.position.set(Math.cos(a) * r, Math.sin(a) * r, zPos);
-      slice.add(seed);
-    }
-  }
-
-  // Лёгкий наклон вперёд — при спине вокруг Y слой видится чуть «нависающим»
-  slice.rotation.x = -0.25;
-  return slice;
-}
-
-function buildEskimo() {
-  // Шоколадное эскимо в стиле «магнум»: вытянутый закруглённый эллипсоид
-  // тёмного шоколада + деревянная палочка снизу + блики и подтёки глазури.
-  const esk = new THREE.Group();
-  const choco = new THREE.MeshStandardMaterial({
-    color: 0x4a230f, roughness: 0.45,
-    emissive: 0x2a1208, emissiveIntensity: 0.15,
-  });
-  const chocoLight = new THREE.MeshStandardMaterial({
-    color: 0x6e3a1c, roughness: 0.35,
-  });
-
-  // Тело — эллипсоид (вытянутая по Y сфера, плоская по Z)
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.20, 24, 18), choco);
-  body.scale.set(0.92, 1.55, 0.5);
-  esk.add(body);
-
-  // Глянцевый блик слева — тонкая вертикальная светлая «капля»
-  const shine = new THREE.Mesh(
-    new THREE.SphereGeometry(0.04, 14, 10), chocoLight);
-  shine.scale.set(0.35, 4.5, 0.14);
-  shine.position.set(-0.07, 0.05, 0.085);
-  esk.add(shine);
-
-  // Подтёки шоколада на нижнем крае (для текстурности)
-  for (let i = 0; i < 4; i++) {
-    const drip = new THREE.Mesh(
-      new THREE.SphereGeometry(0.025, 10, 8), choco);
-    drip.scale.set(1.2, 1.6, 0.6);
-    const x = -0.1 + i * 0.07;
-    drip.position.set(x, -0.27 + Math.random() * 0.04, 0.07);
-    esk.add(drip);
-  }
-
-  // Деревянная палочка
-  const stickMat = new THREE.MeshStandardMaterial({
-    color: 0xd9b58a, roughness: 0.95,
-  });
-  const stick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.026, 0.022, 0.22, 10), stickMat);
-  stick.position.y = -0.42;
-  esk.add(stick);
-  // Закруглённый кончик палочки
-  const stickTip = new THREE.Mesh(
-    new THREE.SphereGeometry(0.026, 10, 8), stickMat);
-  stickTip.scale.set(1, 0.55, 1);
-  stickTip.position.y = -0.535;
-  esk.add(stickTip);
-
-  return esk;
-}
-
-// Собираемый Османа — золотой слиток (трапеция со скосом)
-function buildGoldBar() {
-  const bar = new THREE.Group();
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xf4c850, roughness: 0.28, metalness: 0.85,
-    emissive: 0x5a3e08, emissiveIntensity: 0.28,
-  });
-  const goldHi = new THREE.MeshStandardMaterial({
-    color: 0xfff0b0, roughness: 0.22, metalness: 0.9,
-  });
-
-  // Корпус — трапециевидная призма (узкий верх, широкое основание)
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.34, -0.10);
-  shape.lineTo(0.34, -0.10);
-  shape.lineTo(0.27, 0.10);
-  shape.lineTo(-0.27, 0.10);
-  shape.lineTo(-0.34, -0.10);
-  const body = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape, {
-      depth: 0.18, bevelEnabled: true,
-      bevelSize: 0.02, bevelThickness: 0.018, bevelSegments: 2,
-    }),
-    goldMat);
-  body.position.z = -0.09;
-  bar.add(body);
-
-  // Светлая «фаска» на верхнем ребре
-  const shineTop = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.014, 0.14), goldHi);
-  shineTop.position.set(0, 0.105, 0); bar.add(shineTop);
-  // Светлая линия по переднему ребру
-  const shineFront = new THREE.Mesh(
-    new THREE.BoxGeometry(0.48, 0.018, 0.012), goldHi);
-  shineFront.position.set(0, 0.0, 0.1); bar.add(shineFront);
-  // Тонкое клеймо на верхней грани (тёмная точка-печать)
-  const stamp = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 0.04, 0.005, 12),
-    new THREE.MeshStandardMaterial({
-      color: 0x8a5a10, roughness: 0.6, metalness: 0.5 }));
-  stamp.position.set(0, 0.112, 0);
-  bar.add(stamp);
-
-  return bar;
-}
-
-// Собираемое Абдуллы и Арслана — пачка денег с бумажной обёрткой
-function buildMoneyStack() {
-  const stack = new THREE.Group();
-  // Зеленоватая «купюрная» текстура — простой плоский цвет с лёгким emissive
-  const billMat = new THREE.MeshStandardMaterial({
-    color: 0x6ea868, roughness: 0.75,
-    emissive: 0x1a4a18, emissiveIntensity: 0.2 });
-  const billEdge = new THREE.MeshStandardMaterial({
-    color: 0xe2e8d0, roughness: 0.85 });
-  const bandMat = new THREE.MeshStandardMaterial({
-    color: 0xe8c264, roughness: 0.5, metalness: 0.2,
-    emissive: 0x6a4810, emissiveIntensity: 0.25 });
-  const stampMat = new THREE.MeshStandardMaterial({ color: 0x2a4218, roughness: 0.6 });
-
-  // Корпус пачки — плоский параллелепипед
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 0.18, 0.26), billMat);
-  body.position.y = 0; stack.add(body);
-  // Светлые торцы — намёк на «бок пачки» из множества купюр
-  for (const sx of [-1, 1]) {
-    const edge = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.165, 0.245), billEdge);
-    edge.position.set(sx * 0.255, 0, 0); stack.add(edge);
-  }
-  for (const sz of [-1, 1]) {
-    const edge = new THREE.Mesh(
-      new THREE.BoxGeometry(0.485, 0.165, 0.012), billEdge);
-    edge.position.set(0, 0, sz * 0.131); stack.add(edge);
-  }
-  // Бумажная лента-обёртка по центру
-  const band = new THREE.Mesh(
-    new THREE.BoxGeometry(0.52, 0.085, 0.28), bandMat);
-  band.position.y = 0; stack.add(band);
-  // Печать на ленте — маленький тёмный квадрат
-  const stamp = new THREE.Mesh(
-    new THREE.BoxGeometry(0.08, 0.087, 0.02), stampMat);
-  stamp.position.set(0, 0, 0.14); stack.add(stamp);
-  // Тонкие линии-полоски сверху для имитации печати на купюре
-  for (const dy of [0.092, -0.092]) {
-    const top = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 0.005, 0.25),
-      new THREE.MeshStandardMaterial({ color: 0x4a8045, roughness: 0.7 }));
-    top.position.y = dy; stack.add(top);
-  }
-  return stack;
-}
-
-// =============================================================
-// Препятствия: дорожный конус, шлагбаум, машина (Дубай)
-// =============================================================
 function buildLollipop() {
   const lolly = new THREE.Group();
   const stick = new THREE.Mesh(
@@ -1221,49 +984,6 @@ function buildPlayer(char) {
 }
 
 // =============================================================
-// Частицы при сборе предмета
-// =============================================================
-function spawnPickupParticles(x, y, z) {
-  if(reduceMotion.matches)return;
-  const theme = currentCharacter && currentCharacter.theme;
-  const baseColor = theme === 'dubai' ? 0xffa840
-                  : theme === 'hogwarts' ? 0xffd860
-                  : theme === 'istanbul' ? 0x7ad080
-                  : 0xff8aaa;
-  const mat = new THREE.MeshBasicMaterial({ color: baseColor, transparent: true, opacity: 1 });
-  const geo = sparkGeometry;
-  for (let i = 0; i < 7; i++) {
-    const m = new THREE.Mesh(geo, mat.clone());
-    m.position.set(x, y, z); scene.add(m);
-    const a = Math.random() * Math.PI * 2;
-    particles.push({
-      mesh: m,
-      vx: Math.cos(a) * (1.5 + Math.random() * 1.5),
-      vy: 1.5 + Math.random() * 2.5,
-      vz: Math.sin(a) * (1.5 + Math.random() * 1.5),
-      life: 0, maxLife: 0.5 + Math.random() * 0.2,
-    });
-  }
-}
-function updateParticles(dt) {
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.life += dt;
-    if (p.life >= p.maxLife) {
-      scene.remove(p.mesh); p.mesh.material.dispose();
-      particles.splice(i, 1); continue;
-    }
-    p.mesh.rotation.z += 8*dt;
-    p.mesh.position.x += p.vx * dt;
-    p.mesh.position.y += p.vy * dt;
-    p.mesh.position.z += p.vz * dt;
-    p.vy -= 8 * dt;
-    p.mesh.material.opacity = 1 - (p.life / p.maxLife);
-    p.mesh.scale.setScalar(1 + p.life * 1.5);
-  }
-}
-
-// =============================================================
 // UI / события
 // =============================================================
 function setupUI() {
@@ -1288,7 +1008,10 @@ function buildCharacterGrid() {
     card.dataset.id = c.id;
     const index = CHARACTER_ORDER.indexOf(id);
     card.style.setProperty('--tone',colors[index]);
-    card.innerHTML = `<img src="${photos[index]}" alt=""><span>${c.name}</span><small>${worlds[index]}</small><strong>${trophy}<span></span></strong>`;
+    card.innerHTML = `<img class="portrait" src="${photos[index]}" alt="">
+      <span>${c.name}</span><small>${worlds[index]}</small>
+      <strong>${trophy}<span></span></strong>
+      <img class="collect-icon" src="${c.collect.icon}" alt="${c.collect.name}" title="${c.collect.name}">`;
     if (!c.locked) card.addEventListener('click', () => pickCharacter(c.id));
     const cell=document.createElement('div');
     cell.className='hero-choice';
@@ -1349,7 +1072,8 @@ function pauseGame() {
   if (gameState !== 'playing') return;
   resetInput();
   gameState = 'paused';
-  document.getElementById('pause-score').textContent = currentCharacter.name+' · '+Math.floor(distance)+' м · '+currentCharacter.collect.icon+' '+oranges;
+  document.getElementById('pause-score').textContent = currentCharacter.name+' · '+Math.floor(distance)+' м';
+  document.getElementById('pause-count').textContent = oranges;
   document.getElementById('pause-panel').classList.remove('hidden');
   audio.pauseBg();
 }
@@ -1559,7 +1283,7 @@ function spawnObstacle(type,lane,z){
 function spawnOrange(lane, z) {
   const item=borrow('pickup')??{key:'pickup',mesh:new THREE.Object3D(),baseY:1};
   item.mesh.position.set(LANES[lane],1,z);
-  item.mesh.rotation.y=0;
+  item.mesh.rotation.set(0,0,0);
   activeOranges.push(item);
 }
 
@@ -1621,12 +1345,12 @@ function checkOrangePickup() {
   for (let i = activeOranges.length - 1; i >= 0; i--) {
     const o = activeOranges[i];
     if (player.position.y < 1.47 && Math.abs(o.mesh.position.x - px) < 0.8 && Math.abs(o.mesh.position.z - pz) < 0.9) {
-      spawnPickupParticles(o.mesh.position.x, o.mesh.position.y, o.mesh.position.z);
+      if(!reduceMotion.matches) sparks.emit(o.mesh.position,currentCharacter.collect.color);
       recycle(o);
       activeOranges.splice(i, 1);
       oranges += 1;
       sound('pickup',1+oranges%5*.075);
-      pulseHUD(); updateHUD();
+      if(!reduceMotion.matches) pulseHUD();
     }
   }
 }
@@ -1641,11 +1365,8 @@ function updateHUD() {
   if(meters.textContent!==String(Math.floor(distance)))meters.textContent=Math.floor(distance);
 }
 function pulseHUD() {
-  const pill = document.getElementById('hud-oranges');
-  if (!pill) return;
-  pill.parentElement.classList.remove('pulse');
-  void pill.parentElement.offsetWidth;
-  pill.parentElement.classList.add('pulse');
+  const icon=document.querySelector('#hud .collect-icon');
+  icon.animate({transform:['scale(1)','scale(1.3)','scale(1)']},230);
 }
 
 let frameSum=0,frameCount=0;
@@ -1701,8 +1422,10 @@ function update(dt) {
   for(const o of activeObstacles)moveHazard(o,advance,reduceMotion.matches?0:elapsed);
   for (const o of activeOranges) {
     o.mesh.position.z += advance;
-    o.mesh.rotation.y += dt * 3;
-    o.mesh.position.y = o.baseY + .115*Math.sin(4*elapsed+.48*o.mesh.position.z);
+    // Keep the broad face visible even at the highest track speed.
+    const phase = reduceMotion.matches ? 0 : 3.4*elapsed+.42*(o.mesh.position.z-distance);
+    o.mesh.rotation.set(-.18,.39*Math.sin(phase),.11*Math.sin(phase*2));
+    o.mesh.position.y = o.baseY + .095*Math.sin(phase);
   }
   for (const b of sideBuildings) b.mesh.position.z += advance;
   farthestRowZ += advance;
@@ -1759,7 +1482,7 @@ function update(dt) {
     sh.scale.setScalar(0.7 + 0.45 * f);
   }
 
-  updateParticles(dt);
+  sparks.update(dt);
 
   themeRefs.sky.userData.frame(camera,distance,reduceMotion.matches);
   drift(sideBuildings,reduceMotion.matches?0:elapsed);

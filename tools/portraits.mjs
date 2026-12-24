@@ -11,7 +11,7 @@ try{
  await p.waitForSelector('.char-card',{timeout:12000})
  await p.screenshot({path:'checks/lineup.jpg',quality:91})
  for(const id of ['muhammad','anisa','osman']){
-   const data=await p.locator('[data-id='+id+'] img').getAttribute('src')
+   const data=await p.locator('[data-id='+id+'] .portrait').getAttribute('src')
    writeFileSync('checks/front-'+id+'.png',Buffer.from(data.split(',')[1],'base64'))
  }
 }finally{await browser.close()}

@@ -35,7 +35,7 @@ h2{font-size:clamp(34px,4vw,58px);line-height:1.1}
 #character-screen h2{color:white;text-shadow:0 5px #254587}
 #character-grid{width:min(1200px,96%);display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .char-card{background:linear-gradient(var(--tone),white 77%);padding:0 0 15px;border-radius:28px;overflow:hidden;gap:4px;font-size:clamp(15px,1.48vw,22px)}
-.char-card img{width:100%;filter:drop-shadow(0 8px 5px #34245142)}
+.char-card .portrait{width:100%;filter:drop-shadow(0 8px 5px #34245142)}
 .char-card small{font-size:14px;color:#496089}
 .char-card strong{display:flex;align-items:center;gap:5px;color:#87501d;background:#fff1b5;padding:3px 12px;border-radius:24px;font-size:15px}
 .overlay{background:#16255299;backdrop-filter:blur(7px);z-index:5;padding:22px}
@@ -50,10 +50,10 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 #hud{pointer-events:none;text-align:center}
 .hud-row{margin-top:var(--edge);font-size:22px}
 .hud-pill{min-height:52px;gap:6px}
+.collect-icon{width:1.43em;height:1.43em;vertical-align:middle;filter:drop-shadow(0 2px 1px #28144255)}
+.char-card .collect-icon{position:absolute;top:8px;left:8px;width:clamp(28px,3.5vw,42px);height:auto;filter:drop-shadow(0 0 2px white) drop-shadow(0 2px 2px #28144255)}
 #tip{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;font-size:16px}
 @keyframes rise{from{transform:translateY(15px);opacity:.4}}
-@keyframes pop{50%{transform:scale(1.18)}}
-.pulse{animation:pop .23s}
 @media(max-width:920px){
  #character-grid{grid-template-columns:repeat(6,1fr);max-width:650px}
  .hero-choice{grid-column:span 2}
@@ -68,19 +68,29 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  footer{left:0;width:100%;font-size:12px}
 }
 @media(max-width:600px){
+ #character-screen{gap:clamp(12px,2.3dvh,24px);padding: max(62px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom))}
+ #btn-character-back{padding-block:6px 9px}
  #character-grid{grid-template-columns:repeat(2,1fr);gap:12px;max-width:380px}
  .hero-choice,.hero-choice:nth-child(4){grid-column:auto}
  .char-card{border-radius:20px;padding-bottom:8px;gap:0}
- .hero-choice:last-child{grid-column:span 2}
- .hero-choice:last-child .char-card{display:grid;grid-template-columns:42% 58%;padding:0}
- .hero-choice:last-child img{grid-row:span 3}
- .hero-choice:last-child strong{justify-self:center}
- .char-card img{width:min(100%,17vh)}
+ .char-card .portrait{width:min(100%,clamp(76px,calc(31dvh - 122px),17dvh))}
  .char-card small{font-size:12px}
  .circle{height:44px;width:44px;font-size:18px;border-width:3px}
  .hud-row{gap:4px;font-size:16px}
  .hud-pill{padding:5px 9px;min-height:44px}
  .panel .btn{font-size:19px;padding-inline:14px}
+}
+@media(max-width:600px) and (orientation:portrait), (max-width:600px) and (min-height:521px){
+ .hero-choice:last-child{grid-column:span 2}
+ .hero-choice:last-child .char-card{display:grid;grid-template-columns:42% 58%;padding:0}
+ .hero-choice:last-child .portrait{grid-row:span 3;justify-self:center}
+ .hero-choice:last-child .char-card>span{padding:4px 29px 0 0}
+ .hero-choice:last-child strong{justify-self:center}
+}
+@media(max-height:625px) and (orientation:portrait){
+ #character-screen{padding-top:24px;gap:12px}
+ #character-screen h2{font-size:24px}
+ .char-card{font-size:13px;padding-bottom:5px}
 }
 @media(max-height:520px) and (orientation:landscape){
  .hero{gap:10px}
@@ -90,10 +100,19 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  #character-grid{grid-template-columns:repeat(5,1fr);max-width:850px;gap:8px}
  .hero-choice,.hero-choice:nth-child(4){grid-column:auto}
  .char-card{font-size:13px}
- .char-card img{width:min(100%,30vh)}
+ .char-card .portrait{width:min(100%,30vh)}
  .char-card small{font-size:11px}
  #character-screen{padding-top:14px;gap:14px}
  .panel{gap:10px;padding:14px}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:730px){
+ #character-screen{padding:12px 8px 16px;gap:10px}
+ #character-screen h2{font-size:24px}
+ #btn-character-back{padding-block:4px 6px;font-size:16px}
+ .char-card{font-size:12px;gap:0;padding:10px 0 4px}
+ .char-card .portrait{width:min(95%,26dvh)}
+ .char-card .collect-icon{width:23px;left:3px;top:4px}
+ .char-card strong{font-size:12px}
 }
 
 @media(max-aspect-ratio:1/1){

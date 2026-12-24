@@ -13,4 +13,5 @@ public/icon-*.png,,Project with OpenAI ImageGen,Project artwork,Resized from ass
 assets/cast.*,,Project and supplied family references,Game use,Blender mesh and packed UV textures,Includes identifiable portraits
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py
+collectibles.js,,Project,Project artwork,Procedural Three.js meshes,Five pickups and matching score icons
 Characters/*/*.mp3,https://github.com/suladzhan/melkiye-in-wonderland,Unknown,Unspecified,Unchanged,Existing music and audio clips

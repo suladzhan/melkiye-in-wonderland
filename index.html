@@ -16,7 +16,7 @@
 <canvas id="game-canvas"></canvas>
 <audio id="bg-music" loop preload="none"></audio><audio id="sfx-gameover" preload="none"></audio>
 <div id="hud" class="hidden">
-  <div class="hud-row"><div class="hud-pill"><span id="hud-collect-icon"></span><span id="hud-oranges">0</span></div>
+  <div class="hud-row"><div class="hud-pill"><img class="collect-icon" alt=""><span id="hud-oranges">0</span></div>
   <div class="hud-pill"><i data-icon="flag"></i><span id="hud-distance">0</span> м</div></div>
   <div id="tip"></div>
 </div>
@@ -48,7 +48,7 @@
 </dialog>
 <section id="pause-panel" class="overlay hidden">
  <div class="panel">
-  <h2>Пауза</h2><p id="pause-score"></p>
+  <h2>Пауза</h2><p><span id="pause-score"></span> · <img class="collect-icon" alt=""> <span id="pause-count"></span></p>
   <button id="btn-resume" class="btn"><i data-icon="play"></i>Продолжить</button>
   <button id="btn-pause-restart" class="btn secondary"><i data-icon="rotate-ccw"></i>Заново</button>
   <button id="btn-pause-menu" class="plain">В меню</button>
@@ -57,7 +57,7 @@
 <section id="gameover-screen" class="overlay hidden">
  <div class="panel">
   <h2 id="result">Игра окончена</h2>
-  <div class="stats"><div>Собрано<b id="final-score"></b></div><div>Метры<b id="final-distance"></b></div></div>
+  <div class="stats"><div><img class="collect-icon" alt=""> Собрано<b id="final-score"></b></div><div>Метры<b id="final-distance"></b></div></div>
   <div class="best"><i data-icon="trophy"></i> <span id="record-label">Рекорд</span> <span id="best-score-end"></span></div>
   <button id="btn-restart" class="btn"><i data-icon="rotate-ccw"></i>Ещё раз</button>
   <button id="btn-change" class="btn secondary">Сменить героя</button>

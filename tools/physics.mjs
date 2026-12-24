@@ -12,6 +12,18 @@ try{
     const res=await route.fetch()
     const code=(await res.text()).replace('requestAnimationFrame(animate);','return;')
     await route.fulfill({response:res,body:code+`
+      window.testPickup=(v,action)=>{
+        startGame()
+        if(oranges!==0)throw Error('pickup score not reset')
+        speed=v
+        clearActiveSpawns()
+        farthestRowZ=farthestBuildingZ=-200
+        spawnOrange(1,-v*.38)
+        if(action==='jump')doJump()
+        if(action==='move')moveLane(1)
+        for(let i=0;i<115;i++)update(STEP)
+        return [oranges,activeOranges.length]
+      }
       window.testRun=(v,action,type)=>{
         startGame()
         speed=v
@@ -51,6 +63,10 @@ try{
   await page.click('[data-id=muhammad]')
   await page.emulateMedia({reducedMotion:'no-preference'})
   for(const speed of [12,19,26]){
+    for(const action of ['collect','jump','move']){
+      const result=await page.evaluate(args=>window.testPickup(...args),[speed,action])
+      assert.deepEqual(result,action==='collect'?[1,0]:[0,1],[speed,action].join(' '))
+    }
     for(const [type,action,success] of [
       ['low','jump',true],['low','slide',false],['mid','slide',true],
       ['mid','jump',false],['wide','jump',false],['wide','move',true]
@@ -64,6 +80,7 @@ try{
     }
   }
   await page.emulateMedia({reducedMotion:'reduce'})
+  assert.deepEqual(await page.evaluate(()=>window.testPickup(26,'collect')),[1,0])
   assert.equal(await page.evaluate(()=>window.testRun(19,'slide','low')),'gameover')
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.click('#btn-restart')
@@ -74,5 +91,5 @@ try{
     await client.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:210}]:[]})
   }
   assert.equal(await page.evaluate(()=>window.lane()),0)
-  console.log('18 collision scenarios, reduced motion, restart and touchscreen lane change passed')
+  console.log('10 pickup scenarios, 18 collision scenarios, reduced motion, restart and touchscreen lane change passed')
 }finally{await browser.close()}
