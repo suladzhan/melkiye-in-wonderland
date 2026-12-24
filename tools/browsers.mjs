@@ -5,8 +5,9 @@ import assert from 'node:assert/strict'
 mkdirSync('checks',{recursive:true})
 const server=await preview({preview:{host:'127.0.0.1',port:4189,strictPort:true}})
 try{
-for(const engine of [chromium,firefox,webkit]){
- const b=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader']}:engine===firefox?{firefoxUserPrefs:{'webgl.force-enabled':true}}:{})
+const only=process.argv[2]
+await Promise.all([chromium,firefox,webkit].filter(e=>!only||e.name()===only).map(async engine=>{
+ const b=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader',...process.platform==='win32'?['--use-angle=d3d11']:[]]}:engine===firefox?{firefoxUserPrefs:{'webgl.force-enabled':true}}:{})
  try{
   const p=await b.newPage({viewport:{width:740,height:550}})
   p.setDefaultTimeout(60000)
@@ -31,6 +32,23 @@ for(const engine of [chromium,firefox,webkit]){
   await p.keyboard.press('Escape')
   await p.waitForSelector('#fb-dialog')
   await p.click('#fb-leave')
+  await p.click('#mode-boxing')
+  await p.click('#bx-levels-list button:nth-child(4)')
+  assert.equal(await p.locator('#bx-squad button').count(),4)
+  await p.click('#bx-squad button:nth-child(2)')
+  await p.click('#bx-next')
+  await p.click('#bx-foes button:nth-child(1)')
+  await p.click('#bx-start')
+  await p.waitForSelector('#bx-intro:not(.hidden)')
+  assert.equal(await p.innerText('#bx-intro strong'),'Мухаммед Али')
+  await p.keyboard.press('Enter')
+  await p.keyboard.press('Enter')
+  await p.waitForFunction(()=>document.querySelector('#bx-clock').textContent==='0:59')
+  await p.keyboard.press('KeyK')
+  await p.screenshot({path:'checks/'+engine.name()+'-boxing.jpg',quality:90})
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('#bx-dialog:not(.hidden)')
+  await p.click('#bx-leave')
   await p.click('#mode-runner')
   await p.click('.hero-choice:nth-child(3) .view-model')
   await p.waitForSelector('#viewer[open]')
@@ -52,5 +70,5 @@ for(const engine of [chromium,firefox,webkit]){
   console.log(engine.name(),'passed')
  }catch(e){console.error(engine.name(),e.message);process.exitCode=1}
  finally{await b.close()}
-}
+}))
 }finally{server.httpServer.close()}

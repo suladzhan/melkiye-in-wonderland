@@ -2,7 +2,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const server=await preview({preview:{host:'127.0.0.1',port:4188,strictPort:true}})
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader',...process.platform==='win32'?['--use-angle=d3d11']:[]]})
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  const p=await context.newPage()
@@ -38,6 +38,19 @@ try{
  await p.waitForFunction(()=>document.querySelector('#fb-score time').textContent!=='00:00')
  await p.tap('#fb-pause')
  await p.tap('#fb-leave')
+ await p.tap('#mode-boxing')
+ await p.tap('#bx-levels-list button:first-child')
+ await p.tap('#bx-squad button:last-child')
+ await p.tap('#bx-next')
+ await p.tap('#bx-foes button:last-child')
+ await p.tap('#bx-start')
+ await p.tap('#bx-skip')
+ // The glove touch ends by itself, so a second tap may come too late.
+ await p.tap('#bx-skip',{timeout:1500}).catch(()=>{})
+ await p.waitForFunction(()=>/^0:5[0-8]$/.test(document.querySelector('#bx-clock').textContent))
+ await p.tap('#bx-actions [data-act=jab]')
+ await p.tap('#bx-pause')
+ await p.tap('#bx-leave')
  await p.setViewportSize({width:390,height:844})
  await p.tap('#mode-runner')
  await p.waitForSelector('.char-card')
@@ -58,7 +71,7 @@ try{
  assert.equal(await p.locator('#pause-panel .collect-icon').getAttribute('src'),heart)
  assert.equal(await p.innerText('#pause-count'),'5')
  assert.deepEqual(failed,[])
- console.log('Manifest, icons, offline football, offline runner and five pickups passed')
+ console.log('Manifest, icons, offline football, offline kickboxing, offline runner and five pickups passed')
 }finally{
  await browser.close()
  server.httpServer.close()
