@@ -567,6 +567,7 @@ function makeDuneMesh() {
 // Конфетная дорожка (Аклима/Аниса) — розовый путь + сахарная разметка
 // =============================================================
 function buildCandyPath() {
+  const mint=currentCharacter.id==='anisa';
   const refs = [];
   const c = document.createElement('canvas');
   c.width = 256; c.height = 1024;
@@ -574,9 +575,9 @@ function buildCandyPath() {
 
   // Розовая база с лёгким кремовым переливом
   const grad = g.createLinearGradient(0, 0, c.width, 0);
-  grad.addColorStop(0, '#ffb5d0');
-  grad.addColorStop(0.5, '#ffc8d8');
-  grad.addColorStop(1, '#ffb5d0');
+  grad.addColorStop(0, mint?'#46c5cf':'#ff92c5');
+  grad.addColorStop(0.5, mint?'#97efe5':'#ffc8d8');
+  grad.addColorStop(1, mint?'#46c5cf':'#ff92c5');
   g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
 
   // Сахарная зернистость (мелкие светлые точки)
@@ -624,7 +625,7 @@ function buildCandyPath() {
   // Пухлая «ватная» земля вокруг — большой розовый «зефирный» план
   const fluffy = new THREE.Mesh(
     new THREE.PlaneGeometry(160, 400, 1, 200),
-    new THREE.MeshStandardMaterial({ color: 0xffc7da, roughness: 1.0 }),
+    new THREE.MeshStandardMaterial({ color: mint?0xffdfa5:0xffc7da, roughness: 1.0 }),
   );
   fluffy.rotation.x = -Math.PI / 2;
   fluffy.position.y = -0.04;

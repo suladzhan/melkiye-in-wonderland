@@ -97,7 +97,10 @@ export function hazard(theme,type,variant,borrow){
 export function moveHazard(item,advance,time){
   item.mesh.position.z+=advance
   if(item.type==='ramp')return
-  if(item.mark)item.mark.position.y=(item.type==='low'?1.58:2.72)+.079*Math.sin(5*time)
+  if(item.mark){
+    item.mark.visible=item.mesh.position.z<.4
+    item.mark.position.y=(item.type==='low'?1.58:2.72)+.079*Math.sin(5*time)
+  }
   if(['owl','bat','saturn','comet','airship','vortex','cloudburst'].includes(item.object.name)){
     item.object.rotation.y=.13*Math.sin(4*time)
     item.object.position.y=.055+.055*Math.sin(3*time)

@@ -43,6 +43,11 @@ const routes = {
     ['garden','cupcake'],['macarons','candy'],['sweets','macarons'],['garden','flowers'],
     ['candy','sweets'],['flowers','cupcake'],['garden','macarons'],['cupcake','garden']
   ],
+  vanilla:[
+    ['macarons','grove'],['parlor','flowers'],['garden','cupcake'],['flowers','macarons','candyArch'],
+    ['cupcake','parlor'],['grove','garden'],['parlor','macarons'],['flowers','cupcake'],
+    ['macarons','garden'],['parlor','grove'],['flowers','macarons'],['cupcake','flowers']
+  ],
   hogwarts:[
     ['island','clock'],['orrery','island'],['cloud','hogwarts'],['clock','cloud'],
     ['cloud','orrery'],['hogwarts','island'],['clock','cloud'],['island','orrery'],
@@ -57,7 +62,7 @@ const routes = {
 const startIndex={muhammad:0,aklima:0,anisa:4,osman:0,arslan_abdulla:0}
 export function itinerary(char,seed){
   // Alternate 4-block districts on successive laps without affecting hazards.
-  const rows=routes[char.theme]
+  const rows=routes[char.id==='anisa'?'vanilla':char.theme]
   let index=startIndex[char.id]
   let last=-1
   return ()=>{
@@ -117,6 +122,11 @@ export function roadside(kind,side,props){
     moving.push({item,dy,hz,spin,y:item.position.y,angle:item.rotation.y})
   }
   switch(kind){
+    case 'parlor':
+      add('candy',9,0,1.06,0,-side*.96,7.2)
+      add('macarons',6.25,3.19,.63,0,.25,3)
+      float(add('balloon',16,-2,.84,6.1),.76,.91)
+      break
     case 'clock':case 'hogwarts':
       add(kind,11.8,-1,1.4,-5.6)
       break

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {batchSolids} from './rendering.js'
 
 export const designs={
+  istanbul:{wide:['works','freight','tires']},
   hogwarts:{low:['comet','owl','saturn'],mid:['bat','cloudburst','airship'],wide:['vortex','obelisk','storm']},
   dubai:{low:['chest','pot','cactus'],mid:['carpet','canopy','arch'],wide:['pyramid','kiosk','obelisk']},
   candy:{low:['donut','cookie','pudding'],mid:['ribbon','rainbow','cherry'],wide:['sundae','ginger','stack']}
@@ -28,6 +29,37 @@ export function prop(id){
     ball(cream,s*w+.017,y+.027,z+.069,.035,.035,.012)
   })
   switch(id){
+    case 'works':
+      both(s=>{
+        box(ink,.62*s,.547,0,.105,1.078,.162)
+        box(ink,.62*s,.074,0,.372,.148,.884)
+        ball(gold,.62*s,1.152,0,.232,.242,.232)
+        cone(0xff5511,.611*s,.276,.636,.38,.59,.38)
+        ring(cream,.611*s,.272,.636,.218,.218).rotation.x=Math.PI/2
+      })
+      for(const y of [.462,.886]){
+        box(red,0,y,0,1.724,.291,.185)
+        for(let k=-3;k<=3;k++)box(cream,k*.231,y,.099,.12,.303,.017,-.47)
+      }
+      break
+    case 'freight':
+      for(let k=0;k<3;k++){
+        const x=[-.414,.414,0][k],y=k===2?1.064:.364
+        box(k===2?mint:brown,x,y,0,.791,.688,1.235)
+        both(s=>{
+          box(gold,x+s*.336,y,.621,.068,.683,.033)
+          box(cream,x,y,.642,.835,.067,.042,s*.629)
+        })
+      }
+      break
+    case 'tires':
+      both(s=>{
+        for(let j=0;j<5;j++){
+          const tire=ring(j%2?ink:red,s*.428,.15+j*.258,0,.594,.594,.231)
+          tire.rotation.x=Math.PI/2
+        }
+      })
+      break
     case 'ramp':{
       const deck=new T.Group()
       box(ink,0,-.072,0,2.01,.141,6.12)

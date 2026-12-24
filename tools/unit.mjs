@@ -26,7 +26,8 @@ for(const car of [false,true]){
    const next=createTrack(seed,car)
    let lane=1
    for(let i=0;i<160;i++){
-     const {safe,blocks,count}=next()
+     const {safe,blocks,count,ramp}=next()
+     if(ramp!==null)assert.ok(car&&blocks[ramp]==='wide'&&ramp!==safe)
      assert.ok(Math.abs(safe-lane)<=1 && blocks[safe]===null)
      assert.ok(blocks.some(Boolean))
      assert.ok(!car||blocks.every(t=>!t||t==='wide'))

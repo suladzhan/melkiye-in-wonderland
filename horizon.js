@@ -61,8 +61,9 @@ export function horizon(scene,theme,hero){
       add('box',x+i*w*.26,y+h*(.32+j*.21),z+w*(i?.43:.5),w*.093,h*.105,.25,night?0xffca4a:0x68577b)
   }
   for(let i=-14;i<=14;i++){
-    const x=i*5.1,z=-69+Math.abs(i)*1.72+Math.sin(i*2.4)*4
-    const f=.5+.5*Math.cos(i*13.83),h=7+f*15
+    const x=i*5.7+Math.sin(i*34)*1.51,z=-87+Math.abs(i)*1.94+Math.sin(i*2.4)*6
+    const f=.5+.5*Math.cos(i*13.83),h=6+f*12
+    if(Math.abs(i)<2||i===-4||i===7)continue
     if(theme==='dubai'){
       const c=[0x397ab0,0x37b7c5,0xa17361][(i+15)%3]
       for(let j=0;j<3;j++){
@@ -72,20 +73,25 @@ export function horizon(scene,theme,hero){
       }
       if(i%3===0)add('cone',x+.6,h*1.3,z,.55,h*.43,.55,gold)
     }else if(theme==='istanbul'){
-      add('box',x,2,z,5,5+f*5,6,0xfcb584)
-      add('dome',x,4.4+f*2.5,z,5,5,5,0x30899c)
-      if(i%3===0)tower(x+2.6,z,0,1.22,h,0xffdfac,0x327191)
+      const height=4+f*6
+      add('box',x,height/2,z,5,height,6,i%2?0xfcb584:0xffebc4)
+      for(let j=0;j<3;j++)for(let k=-1;k<=1;k++)
+        add('box',x+k*1.4,height*(j+.57)/3,z+3,.81,height*.17,.18,0x2c6989)
+      if(i%3===0){
+        add('dome',x,height,z,5,5,5,0x30899c)
+        for(const s of [-1,1])tower(x+s*2.6,z,0,1.15,height+4,0xffdfac,0x327191)
+      }else add('box',x,height,z,5.4,.78,6.4,0xc0583d)
     }else{
       const y=night?-9:0
-      tower(x,z,y,4.1,h+4,night?0x685b9e:0xffd09c,night?0x30217c:mint?0x58ccd1:0xef4897)
+      if(i%3!==1)tower(x,z,y,2.5+2*f,h+3,night?0x685b9e:0xffd09c,night?0x30217c:mint?0x58ccd1:0xef4897)
       if(!night)add('dome',x,1,z+5,12,8+f*6,12,mint?0x90edce:0xff8ab1)
       else add('cone',x,y-7,z,12,23,12,0x514a88)
     }
   }
-  for(let j=0;j<24;j++){
+  for(let j=0;j<9;j++){
     const a=j*2.4
     for(let k=-3;k<=3;k++)
-      add('dome',Math.sin(a)*51+k*3,14+j%5*3+1.2*Math.cos(k),-49+Math.cos(a)*18,9,3+3*Math.cos(k*.75),6,cloud)
+      add('dome',Math.sin(a)*51+k*2.7,18+j%5*3+1.2*Math.cos(k),-65+Math.cos(a)*13,8,4+2*Math.cos(k*.75),6,cloud)
   }
   const meshes=[]
   for(const [kind,list] of Object.entries(parts)){
@@ -99,7 +105,7 @@ export function horizon(scene,theme,hero){
     bank=new T.InstancedMesh(shapes.dome,new T.MeshStandardMaterial({color:0x887ecc}),180)
     const piece=new T.Object3D()
     for(let k=0;k<180;k++){
-      piece.position.set(32*Math.sin((k%60)*2.4),-11+2*Math.sin((k%60)*13),-117+k*.8)
+      piece.position.set(32*Math.sin((k%60)*2.4),-16+3*Math.sin((k%60)*13),-117+k*.8)
       piece.scale.set(14,6+Math.sin(k%60)*3,12)
       piece.updateMatrix()
       bank.setMatrixAt(k,piece.matrix)

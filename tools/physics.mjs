@@ -56,6 +56,30 @@ try{
         return gameState
       }
       window.lane=()=>playerLane
+      window.special=(id,v,action,type)=>{
+        pickCharacter(id)
+        speed=v
+        if(id==='osman'){
+          clearActiveSpawns()
+          farthestRowZ=farthestBuildingZ=-200
+          spawnObstacle(type,1,-v*.38)
+          perform(action)
+        }else{
+          perform('jump')
+          perform('slide')
+          if(isJumping||isSliding)throw Error('manual car jump')
+        }
+        let high=0,low=0
+        while(gameState==='playing'&&distance<(id==='osman'?v:49)){
+          update(STEP)
+          high=Math.max(high,player.position.y)
+          low=Math.min(low,player.position.y)
+          if(duck)throw Error('crouching in special mode')
+        }
+        const result={state:gameState,high,low,y:player.position.y}
+        if(gameState==='crashing'){collisionFrame(1);gameOver()}
+        return result
+      }
     `})
   })
   await page.goto('http://127.0.0.1:5173/')
@@ -91,5 +115,18 @@ try{
     await client.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:210}]:[]})
   }
   assert.equal(await page.evaluate(()=>window.lane()),0)
+  for(const v of [12,19,26]){
+    for(const [action,type] of [['jump','low'],['slide','mid']]){
+      const result=await page.evaluate(a=>special('osman',...a),[v,action,type])
+      assert.equal(result.state,'playing')
+      assert.ok(action==='jump'?result.high>2:result.low< -2)
+      assert.equal(result.y,0)
+    }
+    const car=await page.evaluate(v=>special('arslan_abdulla',v),v)
+    assert.equal(car.state,'playing')
+    assert.ok(car.high>2)
+    assert.equal(car.y,0)
+  }
+  console.log('9 flight, dive and ramp scenarios passed')
   console.log('10 pickup scenarios, 18 collision scenarios, reduced motion, restart and touchscreen lane change passed')
 }finally{await browser.close()}
