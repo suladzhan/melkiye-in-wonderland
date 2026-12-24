@@ -8,8 +8,8 @@ from math import atan2
 
 white='fffbed'
 skin='efac80'
-kits=[('1666ea','092f95','ffd32e'),('ef354a','931738','fff0c6'),
-      ('00a58a','084f67','d5fa37'),('a448dd','522a90','ffe94b')]
+kits=[('008c45','053b2d','ffd32e'),('ef354a','931738','fff0c6'),
+      ('4ed959','084f42','f5ff92'),('a448dd','522a90','ffe94b')]
 
 def kit(i,shirt,dark,trim):
     root=joint(None,'Kit'+str(i))
