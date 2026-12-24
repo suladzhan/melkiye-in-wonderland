@@ -6,9 +6,9 @@
     "start": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node tools/unit.mjs",
+    "test": "node tools/unit.mjs && node tools/match.mjs",
     "test:production": "npm run build && node tools/offline.mjs && node tools/browsers.mjs",
-    "test:game": "node tools/physics.mjs && node tools/portraits.mjs && node tools/check.mjs"
+    "test:game": "node tools/physics.mjs && node tools/portraits.mjs && node tools/check.mjs && node tools/football.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
