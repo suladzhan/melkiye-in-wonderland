@@ -18,37 +18,8 @@ export const bounds={
   wide:{w:1.7,h:1.5,d:3}
 }
 
-function sign(up){
-  const c=document.createElement('canvas')
-  c.width=c.height=128
-  const g=c.getContext('2d')
-  g.translate(64,64)
-  g.fillStyle='#232244'
-  g.strokeStyle='white'
-  g.lineWidth=5
-  g.beginPath()
-  g.arc(0,0,59,0,2*Math.PI)
-  g.fill()
-  g.stroke()
-  if(!up)g.rotate(Math.PI)
-  g.lineJoin=g.lineCap='round'
-  g.strokeStyle=up?'#ffdf4c':'#64f6ff'
-  g.lineWidth=15
-  g.beginPath()
-  g.moveTo(-31,-1);g.lineTo(0,-30);g.lineTo(31,-1)
-  g.moveTo(0,-27);g.lineTo(0,32)
-  g.stroke()
-  const map=new THREE.CanvasTexture(c)
-  map.colorSpace=THREE.SRGBColorSpace
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(.74,.74),new THREE.MeshBasicMaterial({map,alphaTest:.36,toneMapped:false}))
-  mesh.position.set(0,up?1.58:2.72,.18)
-  mesh.name='Hint'
-  return mesh
-}
-
 export async function loadHazards(){
   const {scene}=await loader.loadAsync(hazardUrl)
-  const arrows={low:sign(true),mid:sign(false)}
   const extras=[]
   const ramp=prop('ramp')
   followRoad(ramp)
@@ -71,7 +42,6 @@ export async function loadHazards(){
     group.add(model)
     const type=Object.entries(sets).flatMap(([,v])=>Object.entries(v)).find(([,names])=>names.includes(id))?.[0]
     if(!type)continue
-    if(arrows[type])group.add(arrows[type].clone())
     const shade=shadowStamp()
     shade.position.y=.019
     shade.scale.set(type==='low'?1.64:2.82,cars.includes(id)?4.34:type==='wide'?2.74:1.37,1)
@@ -90,17 +60,13 @@ export function hazard(theme,type,variant,borrow){
   const cached=borrow(key)
   if(cached)return cached
   const mesh=models.get(id).clone()
-  return {mesh,type,key,mark:mesh.getObjectByName('Hint'),object:mesh.children[0],
+  return {mesh,type,key,object:mesh.children[0],
     hitbox:type==='wide'&&!cars.includes(id)?{...bounds.wide,d:1.74}:bounds[type]}
 }
 
 export function moveHazard(item,advance,time){
   item.mesh.position.z+=advance
   if(item.type==='ramp')return
-  if(item.mark){
-    item.mark.visible=item.mesh.position.z<.4
-    item.mark.position.y=(item.type==='low'?1.58:2.72)+.079*Math.sin(5*time)
-  }
   if(['owl','bat','saturn','comet','airship','vortex','cloudburst'].includes(item.object.name)){
     item.object.rotation.y=.13*Math.sin(4*time)
     item.object.position.y=.055+.055*Math.sin(3*time)
@@ -150,7 +116,6 @@ export function impact(scene,player,camera,hit,car,reduced){
       player.userData.shadow.position.set(player.position.x,.02,player.position.z)
       hit.mesh.rotation.z=-direction*(hit.type==='low'?.73:.089)*kick
       hit.mesh.position.z=origin.z-ease*(hit.type==='mid'?.18:.73)
-      if(hit.mark)hit.mark.visible=false
       stars.position.set(start.x,1.45+start.y*.35+.49*ease,0)
       for(let i=0;i<stars.children.length;i++){
         const star=stars.children[i],a=i*Math.PI/4+ease*.64

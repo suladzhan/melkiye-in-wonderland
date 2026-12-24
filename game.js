@@ -1174,7 +1174,6 @@ function spawnObstacle(type,lane,z){
   const o=hazard(currentCharacter.theme,type,vehicleIndex++,borrow);
   o.mesh.position.set(LANES[lane],0,z);
   o.mesh.rotation.set(0,0,0);
-  if(o.mark)o.mark.visible=true;
   o.lane=lane;
   scene.add(o.mesh);
   activeObstacles.push(o);
