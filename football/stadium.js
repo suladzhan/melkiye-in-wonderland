@@ -208,6 +208,16 @@ export function createPitch(renderer,m){
   }
   const personal=players[0].root
   const cursor={x:0,z:0,top:0}
+  const carrier={x:0,z:0,top:0}
+  function projectPlayer(root,pos){
+    projected.copy(root.position).project(camera)
+    pos.x=innerWidth*(1+projected.x)/2
+    pos.z=innerHeight*(1-projected.y)/2
+    projected.copy(root.position)
+    projected.y+=2.12*root.scale.y
+    projected.project(camera)
+    pos.top=innerHeight*(1-projected.y)/2
+  }
   function draw(still,dt){
     const t=m.elapsed
     const aspect=innerWidth/innerHeight
@@ -251,11 +261,8 @@ export function createPitch(renderer,m){
     shadow(12,ball.position.x,ball.position.z,.29)
     shadows.instanceMatrix.needsUpdate=true
     audience.forEach((crowd,i)=>{crowd.position.y=still?0:Math.sin(6*t+i*Math.PI)*(goal?.27:.05)})
-    projected.copy(personal.position).project(camera)
-    cursor.x=innerWidth*(1+projected.x)/2
-    cursor.z=innerHeight*(1-projected.y)/2
-    projected.copy(personal.position);projected.y=2.36;projected.project(camera)
-    cursor.top=innerHeight*(1-projected.y)/2
+    projectPlayer(personal,cursor)
+    if(b.owner&&b.owner.i!==0)projectPlayer(players[b.owner.i].root,carrier)
     renderer.render(scene,camera)
   }
   function dispose(){
@@ -269,5 +276,5 @@ export function createPitch(renderer,m){
     })
     scene.clear()
   }
-  return {draw,dispose,cursor}
+  return {draw,dispose,cursor,carrier}
 }

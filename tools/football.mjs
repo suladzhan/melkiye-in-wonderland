@@ -47,6 +47,9 @@ try{
   const initial=await state()
   assert.equal(initial.choice,3)
   assert.equal(initial.level,2)
+  const personal=page.locator('#fb-tag'),carrier=page.locator('#fb-carrier')
+  assert.equal(await personal.innerText(),'Аклима')
+  assert.equal(await carrier.isVisible(),false)
   const client=await page.context().newCDPSession(page)
   const stick=await page.locator('#fb-stick').boundingBox()
   const button=await page.locator('#fb-pass').boundingBox()
@@ -62,6 +65,30 @@ try{
   await touch('touchEnd',[])
   assert.equal((await state()).passes,1)
   await snap('touch-pass')
+  assert.equal(await carrier.isVisible(),false) // Ball in flight.
+  const received=await page.evaluate(()=>{
+    const {match,draw}=window.testFootball
+    for(let i=0;i<25&&!match.ball.owner;i++)draw(.05)
+    return {name:match.ball.owner?.name,team:match.ball.owner?.team}
+  })
+  assert.equal(received.team,0)
+  assert.equal(await carrier.isVisible(),true)
+  assert.equal(await carrier.innerText(),received.name)
+  assert.equal(await personal.innerText(),'Аклима')
+  assert.equal(await carrier.evaluate(el=>el.classList.contains('rival')),false)
+  await snap('received')
+  const rival=await page.evaluate(()=>{
+    const {match,draw}=window.testFootball
+    const p=match.players[6]
+    Object.assign(match.ball,{owner:null,x:p.x,z:p.z,y:.25,vx:0,vz:0,vy:0})
+    draw(.02)
+    return p.name
+  })
+  assert.equal(await carrier.innerText(),rival)
+  assert.equal(await carrier.evaluate(el=>el.classList.contains('rival')),true)
+  const a=await personal.boundingBox(),b=await carrier.boundingBox()
+  assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y)
+  await snap('rival')
   await page.setViewportSize({width:390,height:844})
   await page.waitForSelector('#fb-rotate:not(.hidden)')
   const tick=(await state()).ticks
@@ -80,6 +107,8 @@ try{
   await page.evaluate(n=>{window.testFootball.match.ticks=n-1},HALF)
   await draw(.02)
   assert.equal((await state()).phase,'break')
+  assert.equal(await carrier.isVisible(),false)
+  assert.equal(await personal.isVisible(),false)
   await page.evaluate(n=>{window.testFootball.match.wait=n},BREAK-7*HZ)
   await draw(.2)
   await snap('interval')
@@ -117,5 +146,5 @@ try{
   await tap('#mode-runner')
   await page.waitForSelector('#character-screen:not(.hidden)')
   assert.deepEqual(errors,[])
-  console.log('Football UI: touch + pass, mouse, shot, rotation, pause, interval, draw, fifth goal, rematch and runner passed')
+  console.log('Football UI: touch + pass, teammate and rival names, mouse, shot, rotation, pause, interval, draw, fifth goal, rematch and runner passed')
 }finally{await browser.close()}

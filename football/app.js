@@ -91,6 +91,7 @@ export async function setupFootball(renderer,exit,audio){
   let originalRatio=renderer.getPixelRatio()
   const room=changingRoom(renderer,i=>{choice=i;room.select(i)})
   const dialog=$('fb-dialog'),score=$('fb-score'),tag=$('fb-tag'),notice=$('fb-notice')
+  const carrierTag=$('fb-carrier')
   const pass=$('fb-pass'),shot=$('fb-shot'),half=score.querySelector('small'),clock=score.querySelector('time')
   const goals=score.querySelectorAll('b')
   const active=()=>page==='match-ui'&&!blocked&&!paused&&m.phase==='play'
@@ -186,6 +187,36 @@ export async function setupFootball(renderer,exit,audio){
   $('fb-leave').onclick=leave
   $('fb-change').onclick=()=>setPage('locker')
 
+  function placeTag(node,name,pos,below){
+    label(node,name)
+    node.classList.toggle('below',below)
+    node.style.left=pos.x+'px'
+    node.style.top=(below?pos.z:pos.top)+'px'
+  }
+  function playerTags(){
+    const playing=m.phase==='play'
+    const owner=m.ball.owner
+    const other=playing&&!!owner&&owner!==m.players[0]
+    show(carrierTag,other)
+    const {cursor,carrier}=pitch
+    // Keep the score clear. During close challenges the ball carrier has priority.
+    const size=Math.min(16,Math.max(10,innerHeight*.02))
+    const margin=.135*innerHeight+2.3*size
+    let below=cursor.top<margin,visible=playing
+    if(other){
+      const carrierBelow=carrier.top<margin
+      carrierTag.classList.toggle('rival',owner.team===1)
+      placeTag(carrierTag,owner.name,carrier,carrierBelow)
+      if(Math.abs(cursor.x-carrier.x)<8*size){
+        const y=carrierBelow?carrier.z+2*size:carrier.top-1.2*size
+        if(Math.abs(cursor.top-1.2*size-y)<2.6*size)below=true
+        if(below&&Math.abs(cursor.z+2*size-y)<2.6*size)visible=false
+      }
+    }
+    show(tag,visible)
+    if(visible)placeTag(tag,m.call?'Я открыт!':m.players[0].name,cursor,below)
+  }
+
   function hud(){
     const rest=m.phase==='break',goal=m.phase==='goal',own=m.ball.owner===m.players[0]
     const waiting=m.phase==='restart'
@@ -201,11 +232,7 @@ export async function setupFootball(renderer,exit,audio){
     label(shot.querySelector('span'),own?'Удар':'Отбор')
     shot.classList.toggle('cooling',!own&&m.cooldown>0)
     pass.classList.toggle('calling',m.call>0)
-    show(tag,m.phase==='play')
-    label(tag,m.call?'Я открыт!':m.players[0].name)
-    const pos=pitch.cursor
-    tag.style.left=pos.x+'px'
-    tag.style.top=(pos.top<innerHeight*.18?pos.z+37:pos.top)+'px'
+    playerTags()
     show(notice,goal||rest||waiting||ready>0)
     notice.classList.toggle('starting',ready>0)
     if(ready>0){
