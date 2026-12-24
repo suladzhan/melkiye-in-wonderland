@@ -84,6 +84,7 @@ try{
   })
   await page.goto('http://127.0.0.1:5173/')
   await page.click('#btn-start')
+  await page.click('#mode-runner')
   await page.click('[data-id=muhammad]')
   await page.emulateMedia({reducedMotion:'no-preference'})
   for(const speed of [12,19,26]){

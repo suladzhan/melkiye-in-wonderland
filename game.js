@@ -38,7 +38,12 @@ import flag from 'lucide-static/icons/flag.svg?raw';
 import settings from 'lucide-static/icons/settings.svg?raw';
 import restart from 'lucide-static/icons/rotate-ccw.svg?raw';
 import back from 'lucide-static/icons/arrow-left.svg?raw';
-const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back};
+import footballIcon from 'lucide-static/icons/football.svg?raw';
+import goal from 'lucide-static/icons/goal.svg?raw';
+import phone from 'lucide-static/icons/smartphone.svg?raw';
+import './football/style.css';
+const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back,
+  football:footballIcon,goal,'rotate-phone':phone};
 for (const node of document.querySelectorAll('[data-icon]')) {
   node.innerHTML = icons[node.dataset.icon];
   node.firstElementChild.setAttribute('aria-hidden','true');
@@ -208,7 +213,7 @@ const CHARACTER_ORDER = ['muhammad', 'aklima', 'anisa', 'osman', 'arslan_abdulla
 
 // ---------- Глобальное состояние ----------
 let scene, camera, renderer, clock;
-let player, pose;
+let player, pose, football;
 let elapsed = 0, landing = 0, duck = 0, laneVelocity = 0, accumulator = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tip = document.getElementById('tip');
@@ -298,7 +303,7 @@ async function init() {
   document.addEventListener('keydown',unlock);
   document.addEventListener('click',e=>{if(e.target.closest('button')) sound('click');});
   resetInput=bindControls(renderer.domElement,()=>gameState==='playing',perform);
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame()});
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame();football?.pause()});
   setupUI();
   setupSettings();
   setupPause();
@@ -886,16 +891,48 @@ function buildPlayer(char) {
 // =============================================================
 function setupUI() {
   document.getElementById('btn-change').onclick = () => {backToMenu();openCharacterSelect();};
-  document.getElementById('btn-start').addEventListener('click', openCharacterSelect);
+  document.getElementById('btn-start').onclick=openModes;
+  document.getElementById('mode-back').onclick=backToMenu;
+  document.getElementById('mode-runner').onclick=openCharacterSelect;
+  document.getElementById('mode-football').onclick=async()=>{
+    const message=document.getElementById('mode-message');
+    const trigger=document.getElementById('mode-football');
+    trigger.disabled=true;
+    message.textContent='Готовим стадион…';
+    try{
+      if(!football){
+        const {setupFootball}=await import('./football/app.js');
+        football=await setupFootball(renderer,openModes,audio);
+      }
+      message.textContent='';
+      if(gameState!=='modes')return;
+      document.getElementById('mode-screen').classList.add('hidden');
+      document.getElementById('btn-settings').classList.add('hidden');
+      gameState='football';
+      football.open();
+    }catch(error){
+      console.error(error);
+      message.textContent='Не удалось загрузить футбол. Попробуй ещё раз.';
+    }finally{trigger.disabled=false;}
+  };
   document.getElementById('btn-restart').addEventListener('click', restartGame);
-  document.getElementById('btn-character-back').addEventListener('click', backToMenu);
+  document.getElementById('btn-character-back').addEventListener('click', openModes);
   document.getElementById('btn-go-menu').addEventListener('click', backToMenu);
+}
+
+function openModes(){
+  gameState='modes';
+  document.getElementById('btn-settings').classList.remove('hidden');
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('character-screen').classList.add('hidden');
+  document.getElementById('mode-screen').classList.remove('hidden');
 }
 
 function buildCharacterGrid() {
   const grid = document.getElementById('character-grid');
   grid.innerHTML = '';
   const photos = portraits(renderer, CHARACTER_ORDER);
+  document.querySelector('#mode-runner img').src=photos[0];
   const view=setupGallery(renderer,pickCharacter);
   const worlds = ['Дубай','Сладкая долина','Сладкая долина','Ночной замок','Стамбул'];
   const colors = ['#ffbc4f','#ff84b9','#54e2d1','#9886ff','#5fb5ff'];
@@ -920,6 +957,7 @@ function buildCharacterGrid() {
 
 function openCharacterSelect() {
   gameState = 'character-select';
+  document.getElementById('mode-screen').classList.add('hidden');
   for(const card of document.querySelectorAll('.char-card')){
     card.querySelector('strong span').textContent = save.best(CHARACTERS[card.dataset.id].bestKey);
   }
@@ -984,6 +1022,7 @@ function resumeGame() {
 }
 function backToMenu() {
   gameState = 'menu';
+  document.getElementById('mode-screen').classList.add('hidden');
   audio.stopBg();
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('btn-pause').classList.add('hidden');
@@ -997,6 +1036,7 @@ function backToMenu() {
 function setupVisibility() {
   const onHide = () => {
     audio.pauseBg();
+    football?.pause();
     if (gameState === 'playing') pauseGame();
   };
   document.addEventListener('visibilitychange', () => {
@@ -1292,7 +1332,12 @@ function onResize() {
 // =============================================================
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), .1);
+  const delta=clock.getDelta();
+  if(gameState==='football'){
+    if(!document.hidden)football.frame(delta,reduceMotion.matches);
+    return;
+  }
+  const dt = Math.min(delta, .1);
   if(gameState==='crashing'){
     if(document.hidden)return;
     const done=collisionFrame(dt);

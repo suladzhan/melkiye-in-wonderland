@@ -190,7 +190,7 @@ export function createPitch(renderer,m){
   const marker=ring(scene,0xffe329,.805,.982)
   const target=ring(scene,0xffffff,.68,.75)
   const ball=matchBall()
-  ball.scale.multiplyScalar(R)
+  ball.scale.multiplyScalar(R*1.18)
   scene.add(ball)
   const players=m.players.map(p=>footballer(p))
   players.forEach(f=>scene.add(f.root))

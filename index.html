@@ -30,6 +30,71 @@
  </div>
  <footer>Сулейман Джанхуватов · 9 мая 2026</footer>
 </section>
+<section id="mode-screen" class="screen hidden">
+ <button id="mode-back" class="circle" aria-label="На главный экран"><i data-icon="arrow-left"></i></button>
+ <h2>Выбери режим</h2>
+ <div class="mode-choices">
+   <button id="mode-runner"><img alt=""><span><i data-icon="flag"></i>Раннер</span></button>
+   <button id="mode-football"><img src="./assets/team.png" alt=""><span><i data-icon="football"></i>Футбол</span></button>
+ </div>
+ <p id="mode-message" role="status"></p>
+</section>
+<section id="football" class="hidden" aria-label="Футбол">
+ <section id="difficulty" class="fb-page">
+  <button class="circle fb-back" aria-label="К выбору режима"><i data-icon="arrow-left"></i></button>
+  <div class="fb-intro">
+   <h2>Футбол</h2>
+   <img src="./assets/team.png" alt="">
+   <b>6 × 6  ·  До 5 голов</b>
+   <p>Два тайма по 5 минут</p>
+  </div>
+  <div class="fb-levels"><h3>Выбери сложность</h3><div id="fb-levels"></div></div>
+ </section>
+ <section id="locker" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору сложности"><i data-icon="arrow-left"></i></button>
+  <div class="fb-preview">
+   <canvas width="480" height="660" aria-label="Футболист. Потяни, чтобы повернуть"></canvas>
+   <button id="turn-player"><i data-icon="rotate-ccw"></i>Повернуть</button>
+  </div>
+  <div class="fb-lineup">
+   <h3>Выбери игрока</h3>
+   <div id="squad"></div>
+   <button id="kickoff" class="btn"><i data-icon="play"></i>На поле</button>
+  </div>
+ </section>
+ <section id="match-ui" class="hidden">
+  <div id="fb-touch">
+   <div id="fb-stick" aria-label="Движение"><span></span></div>
+   <div id="fb-actions">
+    <button id="fb-pass"><i data-icon="football"></i><span>Пас</span><kbd>J</kbd></button>
+    <button id="fb-shot"><i data-icon="goal"></i><span>Удар</span><kbd>K</kbd></button>
+   </div>
+  </div>
+  <div id="fb-score">
+   <span>Мелкие</span><b>0</b><div><time>00:00</time><small>1-й тайм</small></div><b>0</b><span>Сборная</span>
+  </div>
+  <button id="fb-pause" class="circle" aria-label="Пауза"><i data-icon="pause"></i></button>
+  <div id="fb-direction"></div>
+  <div id="fb-tag"></div>
+  <div id="fb-keys">WASD или мышь · Пас — пробел / J · Удар — F / K</div>
+  <div id="fb-notice" class="hidden" role="status"><strong></strong><span></span></div>
+  <section id="fb-dialog" class="overlay hidden">
+   <div class="panel">
+    <h2></h2><p></p>
+    <button class="btn" id="fb-resume"><i data-icon="play"></i>Продолжить</button>
+    <button class="btn secondary" id="fb-restart"><i data-icon="rotate-ccw"></i><span>Заново</span></button>
+    <button class="plain" id="fb-sound"></button>
+    <button class="plain" id="fb-change">Сменить игрока</button>
+    <button class="plain" id="fb-leave">В меню</button>
+   </div>
+  </section>
+ </section>
+ <section id="fb-rotate" class="hidden">
+  <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
+  <p>Для футбола нужен горизонтальный экран</p>
+  <button class="btn secondary">Назад</button>
+ </section>
+</section>
 <section id="character-screen" class="screen hidden">
  <h2>Выбери героя</h2>
  <div id="character-grid"></div>

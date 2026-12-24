@@ -19,6 +19,7 @@ for(const engine of [chromium,firefox,webkit]){
   await p.waitForSelector('#btn-start:enabled')
   assert.equal((await p.innerText('#btn-start')).trim(),'Играть')
   await p.click('#btn-start')
+  await p.click('#mode-runner')
   await p.click('.hero-choice:nth-child(3) .view-model')
   await p.waitForSelector('#viewer[open]')
   assert.equal((await p.innerText('#viewer .launch')).trim(),'Играть')

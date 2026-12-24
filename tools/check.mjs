@@ -16,6 +16,7 @@ await p.waitForSelector('#btn-start:enabled',{timeout:20000})
 await p.evaluate(()=>document.fonts.ready)
 await snap('home')
 await click('btn-start')
+await click('mode-runner')
 await snap('select')
 for(const [width,height] of [[320,568],[568,320],[390,844]]){
  await p.setViewportSize({width,height})
@@ -24,8 +25,10 @@ for(const [width,height] of [[320,568],[568,320],[390,844]]){
 }
 await snap('mobile-select')
 await click('btn-character-back')
+await click('mode-back')
 await snap('mobile')
 await click('btn-start')
+await click('mode-runner')
 const icons=new Set()
 const collectibles={
  muhammad:'Солнечная звезда',aklima:'Конфета',anisa:'Сердечко',
@@ -69,6 +72,7 @@ for (const [id,name] of Object.entries(collectibles)){
  await p.waitForTimeout(330);await snap('pause')
  await click('btn-pause-menu')
  await click('btn-start')
+ await click('mode-runner')
  assert.equal(await card.locator('strong span').innerText(),id==='aklima'?'5':'0')
 }
 assert.equal(icons.size,5)

@@ -39,6 +39,7 @@ await p.route('**/game.js*',async route=>{
 })
 await p.goto('http://127.0.0.1:5173/')
 await p.click('#btn-start')
+await p.click('#mode-runner')
 await p.click('[data-id=aklima]')
 const result=await p.evaluate(n=>window.profile(n),Number(process.argv[3]||0))
 console.log(result)

@@ -22,6 +22,7 @@ await p.route('**/game.js*',async route=>{
 })
 await p.goto('http://127.0.0.1:5173/')
 await p.click('#btn-start')
+await p.click('#mode-runner')
 for(const id of ['muhammad','anisa','aklima','osman','arslan_abdulla']){
  for(const d of [12,63]){
   console.log(id,d,await p.evaluate(([key,m])=>window.preview(key,m),[id,d]))
