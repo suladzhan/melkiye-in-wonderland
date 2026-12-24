@@ -13,6 +13,11 @@ public/icon-*.png,,Project with OpenAI ImageGen,Project artwork,Resized from ass
 assets/cast.*,,Project and supplied family references,Game use,Blender meshes with vertex colors and Blink shape keys,No embedded photos
 assets/football.*,,Project and supplied family references,Game use,Football kits and ball with reduced heads,tools/football.py
 assets/team.png,,Project,Project artwork,Three.js render of football players and ball,Mode and difficulty menus
+assets/boxers.*,,Project,Project models,Blender skinned bodies with neutral tintable colors,tools/boxers.py -- bodies
+assets/rivals.*,,Project,Project models,Blender cartoon heads of 16 opponents and the referee,tools/boxers.py -- heads
+assets/arena.*,,Project,Project models,Blender and Meshopt,tools/arena.py
+assets/boxing.png,,Project,Project artwork,Three.js render of three fighters,tools/boxing-cover.mjs
+public/sfx/boxing/*.wav,https://kenney.nl/assets/impact-sounds,Kenney and project,CC0-1.0 and project,Kenney impacts layered with synthesized sound,tools/boxing_sounds.py
 football/stadium.js,,Project,Project artwork,Procedural pitch and stands,Three.js
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py
