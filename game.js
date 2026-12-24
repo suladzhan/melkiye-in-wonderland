@@ -1,3 +1,4 @@
+import {rampHeight} from './runner.js'
 import {prepareCollectibles, createPickupSparks} from './collectibles.js';
 import {loadHazards,hazard,impact,moveHazard} from './hazards.js';
 import {releaseBody} from './skinning.js'
@@ -216,6 +217,7 @@ let sparks;
 let playerLane = 1;
 let playerTargetX = LANES[1];
 let isJumping = false, jumpTime = 0;
+let rampStart=null;
 let isSliding = false, slideTime = 0;
 let speed = START_SPEED;
 let distance = 0;
@@ -1090,7 +1092,8 @@ function startGame() {
   nextRow=createTrack(seed,!!currentCharacter.mode);
   district=itinerary(currentCharacter,seed);
   elapsed = landing = duck = laneVelocity = accumulator = 0;
-  tip.textContent = currentCharacter.id==='osman' ? '↑ Взлететь   ↓ Нырнуть   ← → В сторону' : currentCharacter.mode ? '← →  Меняй полосу' : '← →  Полосы    ↑ Прыжок    ↓ Подкат';
+  rampStart=null;
+  tip.textContent = currentCharacter.id==='osman' ? '↑ Взлететь   ↓ Нырнуть   ← → В сторону' : currentCharacter.mode ? '← → Руль   •   Заезжай на трамплины' : '← →  Полосы    ↑ Прыжок    ↓ Подкат';
   tip.hidden = false;
   camera.position.set(0,3.85,currentCharacter.mode ? 7.42 : currentCharacter.id==='osman' ? 7.06 : 6.48);
   oranges = 0;
@@ -1158,7 +1161,8 @@ function gameOver() {
 // Спавн рядов препятствий и собираемых
 // =============================================================
 function spawnRow(z) {
-  const {blocks,safe,count}=nextRow();
+  const {blocks,safe,count,ramp}=nextRow();
+  if(ramp!==null)spawnObstacle('ramp',ramp,z+10);
   blocks.forEach((type,lane)=>{
     if(type) spawnObstacle(type,lane,z);
   });
@@ -1220,6 +1224,7 @@ function checkCollision() {
   const pMinY = playerYCenter - playerH / 2, pMaxY = playerYCenter + playerH / 2;
 
   for (const o of activeObstacles) {
+    if(o.type==='ramp'||(currentCharacter.mode&&py>1.55))continue;
     const ox = o.mesh.position.x, oz = o.mesh.position.z;
     const hb = o.hitbox;
     const oMinX = ox - hb.w / 2, oMaxX = ox + hb.w / 2;
@@ -1361,6 +1366,24 @@ function update(dt) {
   }
   duck = isSliding ? THREE.MathUtils.smoothstep(Math.min(slideTime,SLIDE_DURATION-slideTime),0,.115) : 0;
   let pitch=Math.sin(phase*Math.PI*2)
+  if(currentCharacter.mode){
+    if(rampStart===null){
+      for(const o of activeObstacles){
+        const entry=o.mesh.position.z+3
+        if(o.type==='ramp'&&entry>=0&&entry<advance&&Math.abs(player.position.x-o.mesh.position.x)<.9){
+          rampStart=distance-entry
+          break
+        }
+      }
+    }
+    if(rampStart!==null){
+      const m=distance-rampStart
+      player.position.y=rampHeight(m)
+      lift=player.position.y/2.5
+      pitch=Math.min(1,m/1.4)*Math.max(-1,Math.min(1,(13-m)/5))
+      if(m>=22){rampStart=null;landing=.22;pitch=0;sound('land')}
+    }
+  }
   if(flight){
     const t=isSliding ? slideTime/SLIDE_DURATION : phase
     const sign=isSliding ? -1 : 1

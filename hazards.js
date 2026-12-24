@@ -1,5 +1,5 @@
 import {designs,prop} from './props.js'
-﻿import * as THREE from 'three'
+import * as THREE from 'three'
 import {loader,shadowStamp} from './scenery.js'
 import {followRoad} from './landscape.js'
 import hazardUrl from './assets/hazards.web.glb?url'
@@ -50,6 +50,10 @@ export async function loadHazards(){
   const {scene}=await loader.loadAsync(hazardUrl)
   const arrows={low:sign(true),mid:sign(false)}
   const extras=[]
+  const ramp=prop('ramp')
+  followRoad(ramp)
+  ramp.traverse(o=>o.userData.shared=true)
+  models.set('ramp',ramp)
   for(const [theme,kinds] of Object.entries(designs)){
     for(const [kind,names] of Object.entries(kinds)){
       for(const name of names){
@@ -79,6 +83,7 @@ export async function loadHazards(){
 }
 
 export function hazard(theme,type,variant,borrow){
+  if(type==='ramp')return borrow('ramp')??{key:'ramp',type,mesh:models.get('ramp').clone()}
   const names=sets[theme][type]
   const id=names[variant%names.length]
   const key='hazard-'+id
@@ -91,6 +96,7 @@ export function hazard(theme,type,variant,borrow){
 
 export function moveHazard(item,advance,time){
   item.mesh.position.z+=advance
+  if(item.type==='ramp')return
   if(item.mark)item.mark.position.y=(item.type==='low'?1.58:2.72)+.079*Math.sin(5*time)
   if(['owl','bat','saturn','comet','airship','vortex','cloudburst'].includes(item.object.name)){
     item.object.rotation.y=.13*Math.sin(4*time)

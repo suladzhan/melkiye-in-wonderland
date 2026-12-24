@@ -28,6 +28,23 @@ export function prop(id){
     ball(cream,s*w+.017,y+.027,z+.069,.035,.035,.012)
   })
   switch(id){
+    case 'ramp':{
+      const deck=new T.Group()
+      box(ink,0,-.072,0,2.01,.141,6.12)
+      both(s=>{
+        box(gold,s*.939,.012,0,.108,.032,6.12)
+        for(let j=0;j<5;j++){
+          box(j%2?mint:cream,s*.342,.018,2.22-j*1.13,.823,.039,.24).rotation.y=-s*.53
+        }
+      })
+      deck.add(...g.children.slice())
+      deck.rotation.x=Math.atan(.2)
+      deck.position.y=.62
+      g.add(deck)
+      for(let i=1;i<=5;i++)box(blue,0,.1*i,2.85-i,1.87,.2*i,.161)
+      batchSolids(g,true)
+      return g
+    }
     case 'owl':case 'bat':{
       const bat=id==='bat',y=bat?1.91:.56,c=bat?ink:brown
       ball(c,0,y,0,.76,.77,.64)

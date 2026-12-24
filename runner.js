@@ -27,9 +27,24 @@ export function createTrack(seed,car){
         blocks[lane]=car||random()<.1+.22*difficulty?'wide':random()<.5?'low':'mid'
       }
     }
+    // Ramps are optional. Keep the adjacent escape corridor free.
+    let ramp=null
+    if(car&&row%4===0){
+      if(!row){safe=0;blocks[0]=null;blocks[1]='wide'}
+      ramp=blocks.indexOf('wide')
+    }
     row++
-    return {safe,blocks,count:random()<.32?5:1}
+    return {safe,blocks,ramp,count:random()<.32?5:1}
   }
+}
+
+// Distance from the foot of the ramp. The car crosses the traffic row at
+// 13 metres and lands before the next decision, independent of speed.
+export function rampHeight(m){
+  if(m<0||m>=22)return 0
+  if(m<6)return .2*m
+  const t=(m-6)/16
+  return (1-t)*(1.2+7.4*t)
 }
 
 export function createSave(getStorage){
