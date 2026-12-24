@@ -20,6 +20,7 @@ for(let i=0;i<6;i++){
 }
 const request=match()
 request.ball.owner=request.players[1]
+request.opening=false
 request.held=1
 step(request,{pass:true})
 assert.equal(request.ball.target,request.players[0])

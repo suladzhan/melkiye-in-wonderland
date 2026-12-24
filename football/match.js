@@ -44,6 +44,7 @@ function place(p,x,z,dir){
 function control(m,p){
   Object.assign(m.ball,{owner:p,last:p,target:null,vx:0,vz:0,vy:0,y:R,shot:false,lock:0})
   m.held=0
+  m.opening=false
   if(!p.team)m.call=0
 }
 function kickOff(m,team){
@@ -56,6 +57,7 @@ function kickOff(m,team){
   m.cooldown=0
   m.wait=0
   control(m,m.players[team*6])
+  m.opening=true
   Object.assign(m.ball,{x:0,z:0})
 }
 function emit(m,event){
@@ -135,6 +137,7 @@ function launch(m,p,x,z,speed,vy,target){
   if(target)m.passes++
   else m.shots++
   m.call=0
+  m.opening=false
   emit(m,target?'pass':'shot')
 }
 function pass(m,p,target){
@@ -148,7 +151,7 @@ function shoot(m,p,aim=0){
   const dir=direction(m,p.team)
   const keeper=m.players[p.team?5:11]
   const distance=X-dir*p.x
-  const error=(m.random()-.5)*2*(p.i===0?.24:p.skill.spread)*Math.max(.45,distance/10)
+  const error=(m.random()-.5)*2*(p.i===0?1.06:p.skill.spread)*Math.max(.3,distance/10)
   const side=Math.abs(aim)>.2?Math.sign(aim):keeper.z>0?-1:1
   const target=side*(p.i===0?2.32:1.93)+error
   const speed=p.i===0?25:20+m.random()*3
@@ -162,7 +165,7 @@ function action(m,input){
     else if(input.pass)pass(m,p,passTarget(m,p,input.x,input.z))
   }else if(input.pass&&!m.ball.owner?.team){
     m.call=1.8
-  }else if(input.shot&&m.cooldown<=0){
+  }else if(input.shot&&m.cooldown<=0&&!p.stun){
     const b=m.ball
     const r=dist(b,p)||1
     p.vx=8*(b.x-p.x)/r
@@ -185,6 +188,11 @@ function plan(m,p,chaser){
   if(b.owner===p){
     const gap=X-d*p.x
     const pressure=Math.min(...opponents.map(q=>dist(q,p)))
+    if(m.opening){
+      // Restart via either wing before the forward can be tackled at the centre spot.
+      pass(m,p,m.players[p.team*6+(m.random()<.5?1:2)])
+      return
+    }
     if(m.held>skill.think*.8){
       if(!p.team&&m.call){pass(m,p,m.players[0]);return}
       if(!p.keeper&&gap<11&&Math.abs(p.z)<7&&(gap<6.2||m.held>1||pressure<2)){
@@ -217,9 +225,15 @@ function plan(m,p,chaser){
     p.tx=d*clamp(x+shift+.54*b.x*d,X-2.4)
     p.tz=z*(possession?1.14:.79)+b.z*.21+Math.sin(m.elapsed*.9+p.i)*.82
     if(!possession&&p.role>=3){
-      const mark=opponents[p.role-2]
-      p.tx=(p.tx+mark.x-d*2)/2
-      p.tz=(p.tz+mark.z)/2
+      if(b.owner&&p.role===(b.z<0?3:4)){
+        // One defender covers the direct run while the other screens the far wing.
+        p.tx=clamp(b.x-d*3.4,X-2)
+        p.tz=b.z*.76+b.vz*.29
+      }else{
+        const mark=opponents[p.role-2]
+        p.tx=(p.tx+mark.x-d*2)/2
+        p.tz=(p.tz+mark.z)/2
+      }
     }
   }
 }
