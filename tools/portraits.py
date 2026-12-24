@@ -9,7 +9,8 @@ subjects=[
     (.211,.224,.382,.228,.346,.028,.163, .077,'f4ad89','43221d'),
     (.209,.266,.418,.213,.365,.060,.19, -.017,'e8ac85','46291c'),
     (.200,.274,.389,.20, .342,.014,.195,-.052,'e5a37d','61371e'),
-    (.198,.234,.413,.206,.346,.045,.164, .042,'f5b894','895531')
+    (.198,.234,.413,.206,.346,.045,.164, .042,'f5b894','895531'),
+    (.252,.244,.444,.226,.292,.031,.141, .114,'f6b794','93613d')  # Amina
 ]
 # Each horizontal cross-section extends from the jaw through the back of the skull.
 outline=[
@@ -33,13 +34,13 @@ def profile(z):
 
 def head(t,i):
     w,h,spacing,ew,mouth,smile,nose,full,skin,hair=subjects[i]
-    base=joint(t,'Head'+str(i),(0,.029,[.814,.805,.793,.824,.838,.823][i]))
+    base=joint(t,'Head'+str(i),(0,.029,[.814,.805,.793,.824,.838,.823,.717][i]))
     base.scale=(w,w,h)
     face=Surface(base,'Sculpt'+str(i))
     def gauss(u,v):return exp(-u*u-v*v)
     def half(z):
         a,d,y=profile(z)
-        jaw=[.033,.008,.055,.024,.085,-.009][i]
+        jaw=[.033,.008,.055,.024,.085,-.009,.062][i]
         return a+full*gauss((z+.565)/.32,0)+jaw*gauss((z+.8)/.13,0),d,y
     def relief(x,z):
         x=abs(x)
@@ -61,15 +62,16 @@ def head(t,i):
     def pt(x,z,lift=0):return (x,depth(x,z)+lift,z)
     # More edge loops around the eyes and lips than at the back.
     points=[];paints=[]
-    angles=[pi*(k/64-1)*(.56+.44*(k/64-1)**2) for k in range(128)]
-    for row in range(93):
-        z=-1+2.24*row/92
+    rows,cols=(69,96) if i==6 else (93,128)
+    angles=[pi*u*(.56+.44*u*u) for u in (2*k/cols-1 for k in range(cols))]
+    for row in range(rows):
+        z=-1+2.24*row/(rows-1)
         r,d,y=half(z)
         for a in angles:
             x,f=sin(a)*r,cos(a)
             dep=depth(x,z) if f>0 else y+d*f
             points.append((x,dep,z))
-            blush=(.48 if i in (1,2,5) else .27)*gauss((abs(x)-.604)/.283,(z+.322)/.192)
+            blush=(.48 if i in (1,2,5,6) else .27)*gauss((abs(x)-.604)/.283,(z+.322)/.192)
             shadow=.44*gauss((abs(x)-spacing)/.277,(z-.038)/.117)
             blush+=.29*gauss(x/.21,(z+.28)/.114)
             c=mix(skin,'ef776e',blush*max(0,f))
@@ -78,7 +80,7 @@ def head(t,i):
             dark+=.17*gauss((abs(x)-mouth)/.057,(z+.573-smile)/.061)
             c=tone(c,(1-dark)*(1-.20*clamp((-z-.7)*3)-.18*clamp(-f)))
             paints.append(c)
-    face.grid(93,128,lambda j,k:points[j*128+k],lambda j,k:paints[j*128+k],cap=True)
+    face.grid(rows,cols,lambda j,k:points[j*cols+k],lambda j,k:paints[j*cols+k],cap=True)
     for s in sides:
         face.oval(tone(skin,.93),(s*.975,-.022,-.204),(.155,.116,.249),22,16,s*.168)
         face.oval(mix(skin,'c45a48',.57),(s*1.016,.073,-.206),(.078,.032,.149),16,12,s*.168)
@@ -90,14 +92,15 @@ def head(t,i):
         brow=[(.144,.181,.009),(.249,.204,.03),(.444,.238,.036),(.591,.224,.026),(.707,.176,.002)]
         if i in (0,3,4):brow=[(x,z*.72+.032,r*1.09) for x,z,r in brow]
         if i==2:brow=[(x,z*.827+.018,r*.71) for x,z,r in brow]
+        if i==6:brow=[(x,z+.028,r*.6) for x,z,r in brow]
         if i==3:brow=[(x,z+.077*(x-.2)+.016*s,r*.89) for x,z,r in brow]
         for l in range(4):
-            face.sweep(mix(hair,skin,(.193 if i in (1,2) else .116)+.04*l),
+            face.sweep(mix(hair,skin,(.193 if i in (1,2,6) else .116)+.04*l),
                 [(*pt(s*x,z+(l-1.5)*r*.38,.01),r*.29) for x,z,r in brow],n=6)
         eye(base,i,s,pt,spacing,ew,skin,hair)
 
     def seam(u):
-        return [-.56,-.571,-.56,-.556,-.536,-.55][i]+smile*u*u+.004*cos(u*6)+[.02,.014,0,.028,-.005,.009][i]*u
+        return [-.56,-.571,-.56,-.556,-.536,-.55,-.549][i]+smile*u*u+.004*cos(u*6)+[.02,.014,0,.028,-.005,.009,0][i]*u
     def lips(j,k):
         u=k/48-1
         f=(1-u*u)**.7
@@ -125,9 +128,9 @@ def head(t,i):
 def eye(base,i,s,pt,spacing,ew,skin,hair):
     """Lids, iris and catchlights share the same almond-shaped corneal surface."""
     eye=Surface(base,'Eyes'+str(i)+('L' if s<0 else 'R'))
-    eh=[.082,.086,.103,.078,.073,.096][i]
+    eh=[.082,.086,.103,.078,.073,.096,.108][i]
     def bounds(u):
-        z=[.006,.023,.002,.013,-.012,.013][i]*u+.006*(1-u*u)
+        z=[.006,.023,.002,.013,-.012,.013,.005][i]*u+.006*(1-u*u)
         f=max(0,1-u*u)**.73
         return z-eh*.7*f,z+eh*f
     def cornea(u,z):
@@ -141,9 +144,9 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
     def pigment(j,k):
         u,z=iris(j,k)
         dx,dy=(u+.054)*ew,(z-.011)*1.18
-        r=sqrt(dx*dx+dy*dy)/(.114 if i in (1,2,5) else .107)
+        r=sqrt(dx*dx+dy*dy)/[.107,.114,.114,.107,.107,.114,.133][i]
         ray=sin(atan2(dy,dx)*25)
-        c=mix('25151b',tone('854326',1+ray*.153),clamp(.55-dy*5))
+        c=mix('25151b',tone('58362c' if i==6 else '854326',1+ray*.153),clamp(.55-dy*5))
         c=mix(c,'201522',clamp((r-.76)*5))
         c=mix(c,'fff5dc',clamp((r-.97)*13))
         c=mix('110e1a',c,clamp((r-.49)*11))
@@ -162,7 +165,7 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
         if upper:
             crease=[(*pt(s*(spacing+ew*u),bounds(u)[1]+.039,.008),.003+.004*(1-u*u)) for u in [k/8-1 for k in range(17)]]
             eye.sweep(mix(skin,'88372b',.58),crease,n=6,steps=1,axis=(0,0,1))
-            for j in range(6 if i in (1,2) else 0):
+            for j in range(6 if i in (1,2,6) else 0):
                 u=.49+j*.089
                 x,y,z=cornea(u,bounds(u)[1])
                 eye.sweep('442021',[(x,y,z,.007),(x+s*.026,y+.023,z+.018,.0005)],steps=1,n=5)
@@ -178,9 +181,9 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
 
 def hairdo(base,i,hair):
     mass=Surface(base,'Hair'+str(i),'hair')
-    girls=i in (1,2)
-    rim=[.278,.665,.636,.756,.414,.347][i]
-    width=[.139,.062,.064,.098,.098,.119][i]
+    girls=i in (1,2,6)
+    rim=[.278,.665,.636,.756,.414,.347,.698][i]
+    width=[.139,.062,.064,.098,.098,.119,.043][i]
     crown=1.24+width
     def scalp(a,t,offset=0):
         ca=cos(a)
@@ -190,6 +193,7 @@ def hairdo(base,i,hair):
         start-= (rim+.106)*clamp((.68-ca)*1.81)
         start-= (.76 if i==0 else .554)*clamp(-ca*1.63)
         if girls:start+=.09*abs(sin(a*2))*front
+        if i==6:start+=.111*sin(3*a)*front**3
         z=start+(crown-start)*t
         f=clamp((z+.58)/.8)
         r,d,y=profile(min(1.24,(z-.15)*1.09/(crown-.15)+.15))
@@ -207,8 +211,9 @@ def hairdo(base,i,hair):
         return scalp(a,j/30,(-.042 if j==0 else 0)+.008*sin(35*a+j*.38))
     mass.grid(31,96,root,lambda j,k:tone(hair,.52+.36*j/30+.105*cos(TAU*29*k/96+j*.28)))
     mass.oval(hair,(0,-.157,crown-.038),(.245,.259,.064),24)
-    for k in range(84):
-        a=TAU*k/84
+    locks,steps=(40,1) if i==6 else (84,2)
+    for k in range(locks):
+        a=TAU*k/locks
         front=max(0,cos(a))
         length=.043+.036*(.5+.5*sin(k*91))
         if girls:length*=.13
@@ -220,6 +225,7 @@ def hairdo(base,i,hair):
             t=.98-.98*q
             b=a+(.41+.12*sin(k*47))*(1-q)+.044*sin(q*7+k*13)
             if girls:b=a-.49*sin(2*a)*(1-q)+.106*sin(3*q)*sin(a)
+            if i==6:b=a+.87*(1-q)*cos(a)
             x,y,z=scalp(b,t,.009+.019*sin(q*pi))
             if j==11:
                 z-=length*(.67+front)
@@ -227,18 +233,32 @@ def hairdo(base,i,hair):
                 y*=.956
             if i==3:z+=.037*(.4+.6*sin(38*k))*t
             r=(.013+.036*sin(pi*q)**.56)*(.75+.22*sin(23*k))
+            if i==6:r*=.69
             points.append((x,y,z,r if j<11 else .001))
         shade=.93+.24*sin(39*k)+.114*cos(7*k)
-        mass.sweep(tone(hair,shade),points,n=7,steps=2,axis=(cos(a),-sin(a),0))
+        mass.sweep(tone(hair,shade),points,n=7,steps=steps,axis=(cos(a),-sin(a),0))
         if k%2==0:
             streak=[(x+.025*sin(a),y+.025*cos(a),z,.002+.004*sin(pi*j/10)) for j,(x,y,z,r) in enumerate(points[:11])]
-            mass.sweep(tone(hair,shade*1.55),streak,n=5,steps=2)
+            mass.sweep(tone(hair,shade*1.55),streak,n=5,steps=steps)
     if i==3:
         for k in range(110):
             a=2.39996*k
             x,y,z=scalp(a,.64+.35*(k%17)/16)
             mass.sweep(tone(hair,1+.36*sin(k)),[(x,y,z-.041,.061),(x+.022,y-.041,z+.043,.041),(x+.054,y-.086,z+.087+.032*sin(k),.004)],n=6,steps=2)
-    if girls:
+    if i==6:
+        # Short wisps swept off the forehead and a soft bow above the temple.
+        for k in range(5):
+            x=(k-2)*.025
+            mass.sweep(tone(hair,.86+k*.11),[(x,-.09,1.22,.033),
+                (x+.004,.038,1.335,.023),(x+.117,.097,1.437,.012),
+                (x+.196,.113,1.482-.017*k,.001)],n=6)
+        for s in sides:
+            loop=[(-.55+s*x,.165,1.241+s*x*.505,r,d) for x,r,d in
+                  [(0,.084,.065),(.186,.166,.105),(.306,.19,.109),(.365,.071,.065)]]
+            mass.sweep('f45987',loop,n=16,axis=(-.5,0,1))
+            mass.sweep('ffb2b5',[(x,y+.8*d,z+.61*r) for x,y,z,r,d in loop],.014,n=7)
+        mass.oval('ffdda9',(-.55,.172,1.241),(.122,.122,.148),tilt=-.5)
+    if i in (1,2):
         for s in sides:
             if i==1:
                 mass.finish_mesh()

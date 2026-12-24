@@ -4,8 +4,8 @@ import { loader } from './scenery.js'
 import castURL from './assets/cast.web.glb?url'
 
 const cast = new Map()
-const headTilt={Head1:.167,Head3:.091,Head5:.12}
-const portraitAngle={muhammad:.28,aklima:.09,anisa:.96,osman:.61,arslan_abdulla:.53}
+const headTilt={Head1:.167,Head3:.091,Head5:.12,Head6:.092}
+const portraitAngle={muhammad:1.02,aklima:.09,anisa:.96,osman:.61,arslan_abdulla:.53}
 export async function loadCast() {
   const {scene} = await loader.loadAsync(castURL)
   for (const model of scene.children) {
@@ -13,8 +13,13 @@ export async function loadCast() {
     cast.set(model.name,model)
   }
 }
-export function rider(id) {
-  return bindBody(cast.get(id).clone())
+export function rider(id,view='portrait') {
+  const model=cast.get(id).clone()
+  model.traverse(node=>{
+    if(node.name.startsWith('Portrait'))node.visible=view==='portrait'
+    if(node.name.startsWith('Chase'))node.visible=view==='chase'
+  })
+  return bindBody(model)
 }
 
 // Render the actual playable models from the front for the selection screen.
@@ -33,7 +38,7 @@ export function portraits(renderer, ids) {
     model.rotation.y = Math.PI-angle
     model.traverse(o=>{
       if(o.name.startsWith('Head')){
-        o.rotation.y=angle*.72
+        o.rotation.y=angle*(o.name==='Head6' ? .94 : .72)
         o.rotation.z=headTilt[o.name]??0
       }
     })
@@ -79,8 +84,9 @@ function pawContact(paw){
 export function rig(model) {
   const parts = []
   model.traverse(o=>{
-    const match=/^(Head|Torso|Arm|Elbow|Paw|Wheel|Chassis|Steer|Helm|Scarf|Bunny|Tail|Plait|Eyes|Ride|Snout)/.exec(o.name)
+    const match=/^(Head|Torso|Arm|Elbow|Paw|Wheel|Chassis|Steer|Helm|Scarf|Bunny|Tail|Plait|Eyes|Ride|Snout)(\d*)/.exec(o.name)
     if(match)parts.push({node:o,kind:match[1],side:o.name.endsWith('L')?-1:1,base:o.position.y,
+      passenger:match[2]==='6',
       offset:o.name==='Paw0'||o.name==='Paw3'?0:Math.PI,
       plant:match[1]==='Paw'?pawContact(o):null})
   })
@@ -99,7 +105,7 @@ export function rig(model) {
     const dip=fold*duck+.131*land
     const bounce=.029*Math.sin(stride)**2*(1-duck)
     const bank=lean*(1-duck)
-    for(const {node,kind,side,base,offset,plant} of parts){
+    for(const {node,kind,side,base,offset,plant,passenger} of parts){
       const r=node.rotation
       switch(kind){
         case 'Ride':
@@ -114,12 +120,14 @@ export function rig(model) {
           }
           break
         case 'Torso':
-          r.x=-dip-.063*lift+nod*(1-duck)
+          // Amina folds less so her face stays clear of Muhammad's back.
+          r.x=-(passenger ? .43 : 1)*dip-.063*lift+nod*(1-duck)
           r.z=-bank*(driving ? .057 : .108)
           break
         case 'Head':
-          r.x=.69*duck+.057*land+breath-nod*.41
+          r.x=(passenger ? .26 : .69)*duck+.057*land+breath-nod*.41
           r.y=-.227*lean+(still?0:.053*Math.sin(time*1.67+Number(node.name.at(-1))))
+          if(running&&preview)r.y+=Math.sin(model.rotation.y)*(passenger ? .99 : .72)
           r.z=.081*lean+(headTilt[node.name]??0)
           break
         case 'Eyes':{
@@ -128,12 +136,17 @@ export function rig(model) {
           break
         }
         case 'Arm':
+          if(passenger){
+            // Keep both hands at the front rider's waist, including in a slide.
+            r.x=.32*dip+.063*lift-nod*(1-duck)
+            break
+          }
           r.x=dip*(running?1.01:1.19)+.228*lift-nod
           r.z=side*(.36*duck+.223*lift)+(driving ? .1*lean : 0)
           r.y=-side*.265*duck
           break
         case 'Elbow':
-          r.x=.142*lift+.102*duck+(driving?side*lean*.071:0)
+          r.x=passenger ? 0 : .142*lift+.102*duck+(driving?side*lean*.071:0)
           break
         case 'Snout':
           node.position.y=base-.17*duck-.018*land

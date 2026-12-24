@@ -13,6 +13,7 @@ checks/
 
 __pycache__/
 # Keep original family photographs and the imported skills archive local.
+/АМИНА.jpg
 /АНИСА.jpg
 /АКЛИМА.jpg
 /АБДУЛЛА И АРСЛАН.jpg

@@ -2,7 +2,7 @@
 from portraits import head,subjects
 from sculpt import *
 
-shirts=['285eac','be82ca','dc7d82','282334','fff1e7','fff2eb']
+shirts=['285eac','be82ca','dc7d82','282334','fff1e7','fff2eb','ff9392']
 cream='fff1d9'
 gold='efb454'
 rose='de7f83'
@@ -19,7 +19,7 @@ def upper(t,i):
     m=Surface(t,'Body'+str(i),'fabric')
     m.weight=lambda v:clamp((v[2]+.036)/.186)
     shirt=shirts[i]
-    wide=[1,.904,1,1,.978,.914][i]
+    wide=[1,.904,1,1,.978,.914,.964][i]
     def soften(p,a,f):
         x,y,z=p
         fold=.005*sin(10*a+2*f)*sin(pi*f)**2
@@ -68,6 +68,13 @@ def upper(t,i):
             band.sweep(wine if j%2==0 else 'e7a542',[at(j),at(j+.5),at(j+1)],n=14)
         for j in range(9):band.sweep(wine,[(.06+.018*j,-.687,0),(.079+.018*j,-.763,-.043)],.006,n=6)
         band.finish_mesh()
+    elif i==6:
+        # A short romper with a cream collar and a daisy on the back.
+        m.ring(cream,(0,0,.49),(.19,.135),.031)
+        for s in sides:
+            m.oval(cream,(s*.084,.139,.458),(.084,.027,.057),tilt=-s*.41)
+        petal(m,0,-.169,.276,.057,cream)
+        m.ring('e9667c',(0,0,.088),(.215,.18),.013)
     else:
         if i==5:
             m.loft([(-.053,.203,.154,0),(.09,.22,.197,0),(.22,.217,.193,0),(.415,.234,.174,0),(.499,.189,.141,0),(.518,.126,.112,0)],'292033')
@@ -76,12 +83,13 @@ def upper(t,i):
             m.sweep('fffbef',[(s*.058,.112,.53,.038,.016),(s*.1,.147,.482,.065,.016),(s*.087,.172,.403,.008,.003)],n=14)
         for j in range(4):m.oval('ccab87',(0,.199 if i==5 else .178,.114+j*.088),(.012,.01,.012))
         m.sweep('322b35',[(.196,.1,.48,.053,.014),(.12,.176,.37,.054,.017),(0,.211,.234,.055,.015),(-.135,.162,.083,.054,.015),(-.18,.145,.021,.052,.016)],n=14)
-    m.finish_mesh()
+    body=m.finish_mesh()
+    if i==6:body.scale.z=.858
 
 def arm(t,i,s):
     skin=subjects[i][8]; shirt=shirts[i]
     tag=str(i)+('L' if s<0 else 'R')
-    shoulder=Vector((s*(.21 if i in [1,5] else .227),.004,.439))
+    shoulder=Vector((s*(.21 if i in [1,5,6] else .227),.004,.372 if i==6 else .439))
     pivot=joint(t,'Arm'+tag,shoulder)
     m=Surface(pivot,'Sleeve'+tag,'fabric')
     # Positions in the torso frame. Forearm has a separate weighted elbow pivot.
@@ -91,7 +99,8 @@ def arm(t,i,s):
         ((.318,.173,.193),(.162,.374,-.012)),
         ((.322,.194,.253),(.138,.442,.311)),
         ((.306,.207,.267),(.169,.474,.382)),
-        ((.271,.136,.202),(.216,.353,.098))
+        ((.271,.136,.202),(.216,.353,.098)),
+        ((.362,.296,.192),(.348,.663,.273))
     ][i]
     def local(p):return Vector((p[0]*s,p[1],p[2]))-shoulder
     e,r=local(elbow),local(wrist)
@@ -103,11 +112,27 @@ def arm(t,i,s):
         if t<1:return a.lerp(e,t)
         return e.lerp(r,t-1)
     short=i in [0,1,4]
-    wide=[.098,.091,.106,.124,.095,.086][i]
+    wide=[.098,.091,.106,.124,.095,.086,.101][i]
     def sleeve(rows,c):
-        m.sweep(c,[(*along(f),rad*wide) for f,rad in rows],n=22,steps=4)
+        m.sweep(c,[(*along(f),rad*wide) for f,rad in rows],n=14 if i==6 else 22,steps=3 if i==6 else 4)
     shoulder_rows=[(-.293,.14),(-.248,.56),(-.127,.886),(.075,1),(.416,.957),(.675,.976)]
-    if short:
+    if i==6:
+        sleeve(shoulder_rows+[(.77,1.09),(.848,1),(.873,.746)],shirt)
+        sleeve([(.823,.93),(.87,.919),(.894,.815)],cream)
+        sleeve([(.77,.74),(1,.758),(1.28,.77),(1.92,.523),(2,.477)],skin)
+        # Palms face inwards, with the fingers curled around Muhammad's waist.
+        def palm(x,y,z):return (r.x+s*x,r.y+y,r.z+z)
+        m.oval(skin,palm(.009,.037,.002),(.042,.084,.063),14,10)
+        for k in range(4):
+            z=(k-1.5)*.028
+            reach=.154-.009*abs(k-2)
+            m.sweep(skin,[(*palm(.017,.067,z),.017),(*palm(.012,.11,z),.016),
+                          (*palm(-.008,reach,z),.014),(*palm(-.021,reach+.007,z),.004)],n=7)
+        m.sweep(skin,[(*palm(.015,.015,.031),.023),(*palm(.02,.05,.067),.021),
+                      (*palm(.003,.086,.074),.009)],n=8)
+        m.finish_mesh()
+        return
+    elif short:
         sleeve(shoulder_rows+[(.77,1.038),(.806,1.007),(.809,.856)],shirt)
         sleeve([(.725,.994),(.751,1.046),(.791,1.05)],tone(shirt,.84))
         sleeve([(.589,.673),(.824,.752),(1,.733),(1.25,.717),(1.65,.602),(2,.498)],skin)
@@ -143,6 +168,8 @@ def lower(p,i):
         m.sweep('ffaba4',m.verts[:80],.012,n=8,steps=1,closed=True)
     if i==1:
         m.oval('db6b89',(0,0,-.053),(.219,.184,.083),24,12)
+    if i==6:
+        m.oval(shirts[i],(0,0,-.012),(.258,.193,.134),24,12)
     if i==3:
         back=Surface(p,'Cloak'+str(i),'fabric')
         back.weight=lambda v:clamp((v[2]+.06)/.39)
@@ -154,7 +181,7 @@ def lower(p,i):
         back.sweep('60404a',[cloak(18,k) for k in range(41)],.012,steps=1)
         back.finish_mesh()
     for s in sides:
-        def leg(c,rows):m.sweep(c,[(s*x,y,z,r,d) for x,y,z,r,d in rows],n=20,steps=4,axis=(0,1,0))
+        def leg(c,rows):m.sweep(c,[(s*x,y,z,r,d) for x,y,z,r,d in rows],n=16 if i==6 else 20,steps=4,axis=(0,1,0))
         if i==1:
             leg('ef7a98',[(.073,0,-.035,.115,.112),(.267,.067,.031,.126,.109),(.416,.189,.092,.12,.111),(.438,.284,.088,.11,.103),(.326,.34,.013,.095,.094),(.224,.373,-.037,.072,.07)])
             m.oval('eb7391',(s*.208,.388,-.045),(.132,.085,.079),24,12)
@@ -162,6 +189,16 @@ def lower(p,i):
             for j in range(3):
                 for k in sides:
                     m.sweep(cream,[(s*(.171+.038*j-k*.018),.474,-.064),(s*(.171+.038*j+k*.018),.461,.005)],.006,n=7)
+            continue
+        if i==6:
+            leg(shirts[i],[(.122,0,.003,.169,.131),(.301,.044,-.029,.148,.132),
+                (.47,.118,-.078,.128,.116),(.554,.131,-.146,.107,.108)])
+            leg(skin,[(.503,.121,-.114,.094,.089),(.603,.139,-.162,.106,.101),
+                (.662,.113,-.246,.097,.094),(.677,.062,-.351,.074,.071)])
+            m.oval(cream,(s*.68,.067,-.349),(.087,.094,.104))
+            m.ring('ffd2bb',(s*.673,.078,-.296),(.083,.089),.016)
+            m.oval('f76f89',(s*.682,.104,-.427),(.104,.144,.083))
+            m.oval(cream,(s*.682,.105,-.477),(.103,.146,.036))
             continue
         if i>=4:
             leg(ink,[(.129,0,-.023,.113,.11),(.152,.287,-.034,.109,.109),(.179,.379,-.087,.098,.104),(.17,.345,-.341,.078,.083)])

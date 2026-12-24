@@ -18,19 +18,21 @@ try{
    const report=await p.evaluate(async id=>{
      const {rider,rig}=await import('/cast.js')
      const {releaseBody}=await import('/skinning.js')
-     const model=rider(id),pose=rig(model)
+     const portrait=rider(id)
+     const model=rider(id,'chase'),pose=rig(model)
      const point=model.position.clone()
      let heads=0,skins=0,eyes=0
-     model.traverse(node=>{
+     portrait.traverseVisible(node=>{
        if(node.name.startsWith('Head'))heads++
        if(node.isSkinnedMesh)skins++
        if(node.morphTargetDictionary?.Blink===0)eyes++
      })
+     releaseBody(portrait)
      function bounds(action){
        pose({time:1.432,distance:7.7,...action})
        model.updateMatrixWorld(true)
        let low=Infinity,high=-Infinity
-       model.traverse(o=>{
+       model.traverseVisible(o=>{
          if(!o.isMesh)return
          for(let i=0;i<o.geometry.attributes.position.count;i++){
            o.getVertexPosition(i,point).applyMatrix4(o.matrixWorld)
@@ -51,12 +53,29 @@ try{
      const cone=model.getObjectByName('Waffle')
      pose({time:0,preview:true})
      model.updateMatrixWorld(true)
+     let tandem
+     if(id==='muhammad'){
+       const front=model.getObjectByName('Seat0'),back=model.getObjectByName('Seat6')
+       tandem={
+         chase:['0','6'].every(i=>model.getObjectByName('Chase'+i).visible &&
+                                  !model.getObjectByName('Portrait'+i).visible),
+         behind:back.parent===front.parent&&back.position.z>front.position.z,
+         scale:back.scale.y/front.scale.y,
+         lower:model.getObjectByName('Head6').getWorldPosition(point).y <
+               model.getObjectByName('Head0').getWorldPosition(point).y
+       }
+     }
      const dessert=cone&&point.set(0,1,0).transformDirection(cone.matrixWorld).z
      releaseBody(model)
-     return {heads,skins,eyes,standing,lean,slides,airborne,dessert}
+     return {heads,skins,eyes,standing,lean,slides,airborne,dessert,tandem}
    },id)
    console.log(id,report)
-   assert.equal(report.heads,id==='arslan_abdulla'?2:1)
+   assert.equal(report.heads,id==='arslan_abdulla'||id==='muhammad'?2:1)
+   if(id==='muhammad'){
+     assert.ok(report.tandem.chase,'Both riders use the simpler heads in the chase view')
+     assert.ok(report.tandem.behind,'Amina sits behind Muhammad on the same mount')
+     assert.ok(report.tandem.lower&&report.tandem.scale>0&&report.tandem.scale<1,'Amina is smaller')
+   }
    assert.equal(report.eyes,report.heads*2)
    assert.ok(report.skins>=report.heads*3)
    assert.ok(report.standing[1]>1.5&&report.lean[1]>1.5)

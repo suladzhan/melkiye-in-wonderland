@@ -17,7 +17,7 @@ function recycle(item){
 function borrow(key){return pool.get(key)?.pop()}
 // =============================================================
 // Мелкие в мире чудес — мульти-персонажный 3D-раннер на Three.js
-// Игроки: Мухаммад (Дубай-капибара),
+// Игроки: Мухаммад и Амина (Дубай-капибара),
 // Аклима (стол-летун в конфетном мире), Аниса (рожок мороженого),
 // Осман (мальчик на метле в небе у Хогвартса, собирает крылатые кристаллы),
 // Абдулла & Арслан (двое в бирюзовом лоурайдере по Стамбулу,
@@ -162,7 +162,7 @@ const audio = {
 // проигрывание тихо пропускается в audio.playGameover.
 const CHARACTERS = {
   muhammad: {
-    id: 'muhammad', name: 'Мухаммад',
+    id: 'muhammad', name: 'Мухаммад и Амина',
     locked: false, bestKey: 'best_muhammad', theme: 'dubai',
     audio: {
       bg: 'Characters/Мухаммад/muhammad_main_sound.mp3',
@@ -723,7 +723,7 @@ function buildIstanbulHighway() {
 
 // =============================================================
 function buildTemplatesForCharacter(char) {
-  templates.player = rider(char.id);
+  templates.player = rider(char.id,'chase');
   templates.collect = char.collect.model;
   templates.side = {
     dubai: [], hogwarts: [buildFloatingIsland],

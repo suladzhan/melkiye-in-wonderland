@@ -24,20 +24,23 @@ export function setupGallery(renderer,choose){
     if(!model)return
     const now=performance.now()
     last=now
+    model.rotation.y=Math.PI+angle
     pose({time:(now-start)/1000,preview:true,still:still.matches})
     const zoom=Number(range.value)
     const car=id==='arslan_abdulla'
-    const size=(car?2.02:id==='osman'?1.48:1.22)/zoom
-    const centers={anisa:1.818,osman:1.591,muhammad:1.834,aklima:1.625,arslan_abdulla:1.274}
+    const tandem=id==='muhammad'
+    const centers={anisa:1.818,osman:1.591,muhammad:1.69,aklima:1.625,arslan_abdulla:1.274}
     const mix=Math.min(1,(zoom-1)/1.48)
+    // Follow the midpoint between the two seats and keep both faces in frame.
+    const size=(car?2.02:id==='osman'?1.48:1.22)/zoom+(tandem ? .16*mix : 0)
     const y=THREE.MathUtils.lerp(car?.904:1.081,centers[id],mix)
-    const x=id==='aklima'?mix*(-.106*Math.cos(angle)+.093*Math.sin(angle)):0
+    const x=id==='aklima'?mix*(-.106*Math.cos(angle)+.093*Math.sin(angle)):
+      tandem ? -.265*mix*Math.sin(angle) : 0
     camera.position.set(x,y+.95/zoom,6)
     camera.lookAt(x,y,0)
     camera.top=camera.right=size
     camera.bottom=camera.left=-size
     camera.updateProjectionMatrix()
-    model.rotation.y=Math.PI+angle
     if(renderer.getSize(viewport).x!==670||viewport.y!==670)renderer.setSize(670,670,false)
     renderer.render(scene,camera)
     context.clearRect(0,0,canvas.width,canvas.height)
@@ -54,7 +57,7 @@ export function setupGallery(renderer,choose){
     scene.add(model)
     pose=rig(model)
     start=performance.now()
-    angle={anisa:-.86,osman:-.48,arslan_abdulla:-.61}[id]??0
+    angle={muhammad:-1.02,anisa:-.86,osman:-.48,arslan_abdulla:-.61}[id]??0
     range.value='1'
     dialog.style.setProperty('--tone',tone)
     dialog.querySelector('h2').textContent=c.name
