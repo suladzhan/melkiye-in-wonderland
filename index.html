@@ -36,6 +36,7 @@
  <div class="mode-choices">
    <button id="mode-runner"><img alt=""><span><i data-icon="flag"></i>Раннер</span></button>
    <button id="mode-football"><img src="./assets/team.png" alt=""><span><i data-icon="football"></i>Футбол</span></button>
+   <button id="mode-boxing"><img src="./assets/boxing.png" alt=""><span><i data-icon="boxing-glove"></i>Кикбоксинг</span></button>
  </div>
  <p id="mode-message" role="status"></p>
 </section>
@@ -93,6 +94,83 @@
  <section id="fb-rotate" class="hidden">
   <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
   <p>Для футбола нужен горизонтальный экран</p>
+  <button class="btn secondary">Назад</button>
+ </section>
+</section>
+<section id="boxing" class="hidden" aria-label="Кикбоксинг">
+ <section id="bx-levels" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору режима"><i data-icon="arrow-left"></i></button>
+  <div class="fb-intro">
+   <h2>Кикбоксинг</h2>
+   <img src="./assets/boxing.png" alt="">
+   <b>10 раундов по минуте</b>
+   <p>Нокаут или победа по очкам</p>
+  </div>
+  <div class="fb-levels"><h3>Выбери сложность</h3><div id="bx-levels-list"></div></div>
+ </section>
+ <section id="bx-locker" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору сложности"><i data-icon="arrow-left"></i></button>
+  <div class="fb-preview">
+   <canvas width="480" height="660" aria-label="Боец. Потяни, чтобы повернуть"></canvas>
+   <button id="bx-turn" class="bx-turn"><i data-icon="rotate-ccw"></i>Повернуть</button>
+  </div>
+  <div class="fb-lineup">
+   <h3>Выбери бойца</h3>
+   <div id="bx-squad" class="bx-cards"></div>
+   <button id="bx-next" class="btn bx-go"><i data-icon="play"></i>К сопернику</button>
+  </div>
+ </section>
+ <section id="bx-rivals" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору бойца"><i data-icon="arrow-left"></i></button>
+  <div class="fb-lineup">
+   <h3></h3>
+   <div id="bx-foes" class="bx-cards"></div>
+   <div id="bx-traits"></div>
+   <button id="bx-start" class="btn bx-go"><i data-icon="boxing-glove"></i>На ринг</button>
+  </div>
+  <div class="fb-preview">
+   <canvas width="480" height="660" aria-label="Соперник. Потяни, чтобы повернуть"></canvas>
+   <button id="bx-turn-foe" class="bx-turn"><i data-icon="rotate-ccw"></i>Повернуть</button>
+  </div>
+ </section>
+ <section id="bx-fight" class="hidden">
+  <div id="bx-pain"></div>
+  <div id="bx-touch"></div>
+  <div id="bx-stick" aria-label="Движение"><span></span></div>
+  <div id="bx-actions">
+   <button data-act="hook" class="fist"><i data-icon="boxing-glove"></i><span>Хук</span><kbd>U</kbd></button><button data-act="upper" class="fist"><i data-icon="boxing-glove"></i><span>Апперкот</span><kbd>I</kbd></button><button data-act="high" class="kick"><i data-icon="footprints"></i><span>Хай-кик</span><kbd>O</kbd></button><button data-act="dodge" class="guard"><i data-icon="wind"></i><span>Уклон</span><kbd>Q E</kbd></button>
+   <button data-act="jab" class="fist"><i data-icon="boxing-glove"></i><span>Джеб</span><kbd>J</kbd></button><button data-act="cross" class="fist"><i data-icon="boxing-glove"></i><span>Кросс</span><kbd>K</kbd></button><button data-act="low" class="kick"><i data-icon="footprints"></i><span>Лоу-кик</span><kbd>L</kbd></button><button data-act="block" class="guard"><i data-icon="shield"></i><span>Блок</span><kbd>Пробел</kbd></button>
+  </div>
+  <div id="bx-hud"><div class="bx-side red"><img alt=""><div><span></span><div class="hp"><b></b><i></i></div><div class="energy"><i></i></div></div><small></small></div><div class="bx-time"><b id="bx-clock"></b><small id="bx-round"></small></div><div class="bx-side blue"><img alt=""><div><span></span><div class="hp"><b></b><i></i></div><div class="energy"><i></i></div></div><small></small></div></div>
+  <button id="bx-pause" class="circle" aria-label="Пауза"><i data-icon="pause"></i></button>
+  <div id="bx-keys">WASD — движение · J K U I — руки · L O — ноги · Пробел — блок · Q E — уклон · Мышь — джеб и кросс</div>
+  <div id="bx-notice" class="hidden" role="status"><strong></strong><span></span></div>
+  <div id="bx-intro" class="hidden"><small></small><strong></strong><span></span></div>
+  <button id="bx-skip" class="hidden">Пропустить<i data-icon="play"></i></button>
+  <div id="bx-count" class="hidden"><strong></strong><span></span><div class="meter"><i></i></div><button id="bx-rise" class="btn">Вставай! Жми!</button></div>
+  <section id="bx-rest" class="bx-card hidden">
+   <h2 id="bx-rest-title"></h2><div id="bx-rest-body"></div><p id="bx-advice"></p>
+   <button id="bx-continue" class="btn"><i data-icon="play"></i>Следующий раунд</button>
+  </section>
+  <section id="bx-result" class="bx-card hidden">
+   <h2></h2><p></p><div id="bx-result-body"></div>
+   <button id="bx-rematch" class="btn"><i data-icon="rotate-ccw"></i>Реванш</button>
+   <div><button id="bx-other" class="plain">Другой соперник</button><button id="bx-exit" class="plain">В меню</button></div>
+  </section>
+  <section id="bx-dialog" class="overlay hidden">
+   <div class="panel">
+    <h2>Пауза</h2><p></p>
+    <button class="btn" id="bx-resume"><i data-icon="play"></i>Продолжить</button>
+    <button class="btn secondary" id="bx-restart"><i data-icon="rotate-ccw"></i>Заново</button>
+    <button class="plain" id="bx-sound"></button>
+    <button class="plain" id="bx-change">Сменить соперника</button>
+    <button class="plain" id="bx-leave">В меню</button>
+   </div>
+  </section>
+ </section>
+ <section id="bx-rotate" class="hidden">
+  <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
+  <p>Для боя нужен горизонтальный экран</p>
   <button class="btn secondary">Назад</button>
  </section>
 </section>

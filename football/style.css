@@ -1,5 +1,5 @@
 /* Mode switch and the football changing room */
-#mode-screen,.fb-page,#fb-rotate{
+#mode-screen,.fb-page,#fb-rotate,#bx-rotate{
  background:radial-gradient(ellipse at 50% 120%,#59d5f8,transparent 74%),
  linear-gradient(147deg,#123eae,#2379de 56%,#155abf);
  color:white
@@ -12,10 +12,10 @@
 #mode-screen h2,.fb-page h2,.fb-page h3,#fb-rotate h2{position:relative;text-shadow:0 .095em #163778;line-height:1.06}
 #mode-screen h2{font-size:clamp(30px,min(6vw,8vh),70px)}
 #mode-back,.fb-back,#fb-pause{left:max(var(--edge),env(safe-area-inset-left));right:auto;color:var(--ink)}
-.mode-choices{display:flex;gap:min(4vw,50px)}
+.mode-choices{display:flex;gap:min(2.6vw,40px)}
 .mode-choices button{
  position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
- width:min(40vw,53dvh,405px);aspect-ratio:1/1.01;border:5px solid white;
+ width:min(29vw,56dvh,390px);aspect-ratio:1/1.01;border:5px solid white;
  border-radius:10%;padding:0 0 5%;box-shadow:0 8px #12347b,0 17px 27px #10227450;
  background:linear-gradient(150deg,#ffcf46,#ff9737);isolation:isolate;overflow:hidden
 }
@@ -28,14 +28,14 @@
 #mode-runner img{height:81%;top:-3%}
 .mode-choices span{
  position:absolute;bottom:5%;display:flex;align-items:center;justify-content:center;
- gap:.45em;width:84%;height:20%;background:#fff;color:#183768;
- font-size:clamp(19px,min(3.3vw,4.8dvh),36px);border-radius:99px;box-shadow:0 5px #18376842
+ gap:.4em;width:88%;height:20%;background:#fff;color:#183768;
+ font-size:clamp(14px,min(2.35vw,4.8dvh),30px);border-radius:99px;box-shadow:0 5px #18376842
 }
 #mode-message{position:absolute;bottom:3%;font-size:16px}
 @media(orientation:portrait){
- .mode-choices{flex-direction:column;gap:3.4vh}
- .mode-choices button{width:min(76vw,34dvh);border-width:4px}
- .mode-choices span{font-size:min(6.5vw,3.3vh)}
+ .mode-choices{flex-direction:column;gap:2.4dvh}
+ .mode-choices button{width:min(70vw,25dvh);border-width:4px}
+ .mode-choices span{font-size:min(5.4vw,2.35dvh)}
  #mode-screen{gap:3.4vh;padding:8vh 0 3vh}
 }
 #football,.fb-page,#match-ui,#fb-touch,#fb-rotate{position:fixed;inset:0}

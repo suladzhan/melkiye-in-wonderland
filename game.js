@@ -41,9 +41,15 @@ import back from 'lucide-static/icons/arrow-left.svg?raw';
 import footballIcon from 'lucide-static/icons/football.svg?raw';
 import goal from 'lucide-static/icons/goal.svg?raw';
 import phone from 'lucide-static/icons/smartphone.svg?raw';
+import gloveIcon from 'lucide-static/icons/boxing-glove.svg?raw';
+import kick from 'lucide-static/icons/footprints.svg?raw';
+import shield from 'lucide-static/icons/shield.svg?raw';
+import wind from 'lucide-static/icons/wind.svg?raw';
 import './football/style.css';
+import './boxing/style.css';
 const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back,
-  football:footballIcon,goal,'rotate-phone':phone};
+  football:footballIcon,goal,'rotate-phone':phone,
+  'boxing-glove':gloveIcon,footprints:kick,shield,wind};
 for (const node of document.querySelectorAll('[data-icon]')) {
   node.innerHTML = icons[node.dataset.icon];
   node.firstElementChild.setAttribute('aria-hidden','true');
@@ -213,7 +219,7 @@ const CHARACTER_ORDER = ['muhammad', 'aklima', 'anisa', 'osman', 'arslan_abdulla
 
 // ---------- Глобальное состояние ----------
 let scene, camera, renderer, clock;
-let player, pose, football;
+let player, pose, football, boxing;
 let elapsed = 0, landing = 0, duck = 0, laneVelocity = 0, accumulator = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tip = document.getElementById('tip');
@@ -303,7 +309,7 @@ async function init() {
   document.addEventListener('keydown',unlock);
   document.addEventListener('click',e=>{if(e.target.closest('button')) sound('click');});
   resetInput=bindControls(renderer.domElement,()=>gameState==='playing',perform);
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame();football?.pause()});
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame();football?.pause();boxing?.pause()});
   setupUI();
   setupSettings();
   setupPause();
@@ -915,6 +921,27 @@ function setupUI() {
       message.textContent='Не удалось загрузить футбол. Попробуй ещё раз.';
     }finally{trigger.disabled=false;}
   };
+  document.getElementById('mode-boxing').onclick=async()=>{
+    const message=document.getElementById('mode-message');
+    const trigger=document.getElementById('mode-boxing');
+    trigger.disabled=true;
+    message.textContent='Готовим ринг…';
+    try{
+      if(!boxing){
+        const {setupBoxing}=await import('./boxing/app.js');
+        boxing=await setupBoxing(renderer,openModes,audio,save);
+      }
+      message.textContent='';
+      if(gameState!=='modes')return;
+      document.getElementById('mode-screen').classList.add('hidden');
+      document.getElementById('btn-settings').classList.add('hidden');
+      gameState='boxing';
+      boxing.open();
+    }catch(error){
+      console.error(error);
+      message.textContent='Не удалось загрузить кикбоксинг. Попробуй ещё раз.';
+    }finally{trigger.disabled=false;}
+  };
   document.getElementById('btn-restart').addEventListener('click', restartGame);
   document.getElementById('btn-character-back').addEventListener('click', openModes);
   document.getElementById('btn-go-menu').addEventListener('click', backToMenu);
@@ -1037,6 +1064,7 @@ function setupVisibility() {
   const onHide = () => {
     audio.pauseBg();
     football?.pause();
+    boxing?.pause();
     if (gameState === 'playing') pauseGame();
   };
   document.addEventListener('visibilitychange', () => {
@@ -1333,8 +1361,8 @@ function onResize() {
 function animate() {
   requestAnimationFrame(animate);
   const delta=clock.getDelta();
-  if(gameState==='football'){
-    if(!document.hidden)football.frame(delta,reduceMotion.matches);
+  if(gameState==='football'||gameState==='boxing'){
+    if(!document.hidden)(gameState==='boxing'?boxing:football).frame(delta,reduceMotion.matches);
     return;
   }
   const dt = Math.min(delta, .1);
