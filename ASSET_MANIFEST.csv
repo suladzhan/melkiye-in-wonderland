@@ -11,6 +11,8 @@ assets/cover.*,,Project with OpenAI ImageGen,Project artwork,WebP,Menu backgroun
 assets/horizons.*,,Project with OpenAI ImageGen,Project artwork,WebP atlas,Four panoramas
 public/icon-*.png,,Project with OpenAI ImageGen,Project artwork,Resized from assets/icon.png,PWA icons
 assets/cast.*,,Project and supplied family references,Game use,Blender meshes with vertex colors and Blink shape keys,No embedded photos
+assets/football.*,,Project and supplied family references,Game use,Football kits and ball with reduced heads,tools/football.py
+football/stadium.js,,Project,Project artwork,Procedural pitch and stands,Three.js
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py
 collectibles.js,,Project,Project artwork,Procedural Three.js meshes,Five pickups and matching score icons

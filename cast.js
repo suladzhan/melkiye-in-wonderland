@@ -22,6 +22,14 @@ export function rider(id,view='portrait') {
   return bindBody(model)
 }
 
+// The football changing room uses the detailed family heads without their rides.
+export function portraitHead(index){
+  const id=['muhammad','aklima','anisa','osman','arslan_abdulla','arslan_abdulla'][index]
+  const head=cast.get(id).getObjectByName('Head'+index).clone()
+  head.getObjectByName('Chase'+index)?.removeFromParent()
+  return head
+}
+
 // Render the actual playable models from the front for the selection screen.
 export function portraits(renderer, ids) {
   const stage = new THREE.Scene()
