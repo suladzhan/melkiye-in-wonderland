@@ -60,17 +60,34 @@ function lettering(text,sub,color){
   map.anisotropy=4
   return map
 }
-// A curved label follows an elliptical torso. Front or back.
-function label(map,w,h,rx,rz,front){
-  const g=new T.PlaneGeometry(w,h,18,3),a=g.attributes.position
-  for(let i=0;i<a.count;i++){
-    const angle=a.getX(i)/rx
-    a.setXYZ(i,Math.sin(angle)*rx,a.getY(i),Math.cos(angle)*rz)
+// A label is cut out of the garment itself, so it bends with the cloth. y is the height
+// of its centre in the rest pose, rx and rz are the radii of the torso there.
+const prints=new Map()
+function print(mesh,id,{y,w,h,rx,rz,front}){
+  if(prints.has(id))return prints.get(id)
+  const from=mesh.geometry,n=from.attributes.position.count,p=new T.Vector3()
+  const uv=new Float32Array(n*2),side=new Int8Array(n),index=[]
+  for(let i=0;i<n;i++){
+    mesh.getVertexPosition(i,p).applyMatrix4(mesh.matrixWorld)
+    p.x-=mesh.parent.getWorldPosition(line).x
+    const s=front?-1:1
+    side[i]=p.z*s>.02?1:0
+    uv[i*2]=.5+s*Math.atan2(p.x/rx,p.z*s/rz)*rx/w
+    uv[i*2+1]=.5+(p.y-y)/h
   }
-  g.computeVertexNormals()
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2}))
-  if(front)mesh.rotation.y=Math.PI
-  return mesh
+  const of=from.index?i=>from.index.getX(i):i=>i
+  for(let i=0;i<(from.index?from.index.count:n);i+=3){
+    const t=[of(i),of(i+1),of(i+2)]
+    if(!t.every(k=>side[k]))continue
+    const u=t.map(k=>uv[k*2]),v=t.map(k=>uv[k*2+1])
+    if(Math.max(...u)>0&&Math.min(...u)<1&&Math.max(...v)>0&&Math.min(...v)<1)index.push(...t)
+  }
+  const g=new T.BufferGeometry()
+  for(const k of ['position','normal','skinIndex','skinWeight'])g.setAttribute(k,from.attributes[k])
+  g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setIndex(index)
+  prints.set(id,g)
+  return g
 }
 
 const V=()=>new T.Vector3(),Q=()=>new T.Quaternion()
@@ -135,19 +152,24 @@ export function boxerFigure(data,{referee=false}={}){
     mount('Hand'+t).add(g)
     gloves.push(g)
   }
+  // Names on the belt and on the back of the young fighters' tops.
+  const wear=(part,texture,spec)=>{
+    const cloth=model.getObjectByName(name+part)
+    const material=new T.MeshStandardMaterial({map:texture,transparent:true,depthWrite:false,roughness:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
+    const mesh=new T.SkinnedMesh(print(bodies.getObjectByName(name+part),name+part,spec),material)
+    mesh.name=name+'Print'
+    mesh.position.copy(cloth.position);mesh.quaternion.copy(cloth.quaternion);mesh.scale.copy(cloth.scale)
+    mesh.bind(cloth.skeleton,cloth.bindMatrix)
+    mesh.frustumCulled=false;mesh.receiveShadow=true
+    cloth.parent.add(mesh)
+    owned.push(texture,material)
+  }
   if(!referee){
-    const kid=name==='Kid'
+    const kid=name==='Kid',{Spine,Chest}=rest.bones
     const wide={Kid:.9,Lean:.93,Strong:1.08,Heavy:1.18}[name]
-    const band=label(lettering(data.name.split(' ').at(-1),'','#ffffff'),.27*wide,.052,.186*wide,(name==='Heavy'?.2:.15)*wide,true)
-    band.position.set(0,rest.bones.Spine.p.y-rest.bones.Hips.p.y-(kid?.018:.028),name==='Heavy'?-.02:-.004)
-    mount('Hips').add(band)
-    owned.push(band.material.map,band.material,band.geometry)
-    if(kid){
-      const back=label(lettering(data.name,String(data.year),'#ffffff'),.29,.18,.2,.176,false)
-      back.position.set(0,.062,.006)
-      mount('Chest').add(back)
-      owned.push(back.material.map,back.material,back.geometry)
-    }
+    wear('Trim',lettering(data.name.split(' ').at(-1),'','#ffffff'),
+      {y:Spine.p.y-(kid?.018:.028),w:.27*wide,h:.056,rx:.186*wide,rz:(name==='Heavy'?.2:.15)*wide,front:true})
+    if(kid)wear('Vest',lettering(data.name,String(data.year),'#ffffff'),{y:Chest.p.y+.062,w:.3,h:.19,rx:.2,rz:.176,front:false})
   }
 
   // ---------------------------------------------------------------- solver

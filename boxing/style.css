@@ -97,7 +97,8 @@
 #bx-intro.big strong{font-size:2.25em}
 #bx-skip{position:absolute;right:max(2vw,env(safe-area-inset-right));bottom:4%;display:flex;gap:.5em;align-items:center;font-size:clamp(13px,3dvh,19px);background:#0b1024c9;border:2px solid #fffc;border-radius:99px;padding:.4em 1em}
 #bx-count{position:absolute;inset:15% 0 5%;display:flex;flex-direction:column;align-items:center;gap:1.4dvh;text-shadow:0 3px 8px #000}
-#bx-count strong{font-size:clamp(56px,20dvh,150px);line-height:.95;color:#ffd23a;-webkit-text-stroke:.02em #2a0a30;font-variant-numeric:tabular-nums}
+#bx-count.rival strong{transform:translateX(23vw)}
+#bx-count strong{transform:translateX(-21vw);font-size:clamp(56px,20dvh,150px);line-height:.95;color:#ffd23a;-webkit-text-stroke:.02em #2a0a30;font-variant-numeric:tabular-nums}
 #bx-count span{font-size:clamp(14px,3.6dvh,26px)}
 .meter{margin-top:auto;width:min(46vw,380px);height:clamp(14px,3.6dvh,24px);background:#0b1024d0;border:3px solid white;border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#58e07f);transition:width .08s}

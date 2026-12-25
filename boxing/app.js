@@ -341,6 +341,7 @@ export async function setupBoxing(renderer,exit,audio,save){
       if(m.count)toast=0
       label(count.querySelector('strong'),String(m.count))
       count.querySelector('strong').style.visibility=m.count?'':'hidden'
+      count.classList.toggle('rival',!a.down) // The number stays clear of the winner.
       show($('bx-rise'),!!a.down);show(count.querySelector('.meter'),!!a.down)
       count.querySelector('.meter i').style.width=m.effort+'%'
       show(count.querySelector('span'),!a.down)

@@ -268,8 +268,8 @@ export function createRing(renderer,m,faces){
 
   // --------------------------------------------------------------- camera
   const camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.045,70)
-  const eye=new T.Vector3(),aim=new T.Vector3(),v=new T.Vector3(),v2=new T.Vector3(),seen=new T.Vector3()
-  let shot='',time=0,heading=0,shakeT=0,shakeN=0,excite=0,fallen=0,stride=0,beat=0,dolly=0,flashWait=0,punch=0
+  const eye=new T.Vector3(),aim=new T.Vector3(),v=new T.Vector3(),v2=new T.Vector3()
+  let shot='',time=0,heading=0,shakeT=0,shakeN=0,excite=0,stride=0,dolly=0,flashWait=0,punch=0
   function lens(fov){
     const aspect=innerWidth/innerHeight
     // Keep the horizontal field natural on long phone screens.
@@ -324,7 +324,11 @@ export function createRing(renderer,m,faces){
       Object.assign(s,{x:f.x,z:f.z,fx:f.fx,fz:f.fz,vx:f.vx+f.kx,vz:f.vz+f.kz,pose:'stance',block:f.block,dodge:f.dodge,move:moves[i],
         tired:f.stamina<30,shut:f.stun>0?.55:0})
       if(s.move)s.target=s.move.id==='low'?knees[1-i]:heads[1-i]
-      if(p==='down'&&!f.down)Object.assign(s,{pose:'walk',walking:1,stride:time*6})
+      if((p==='down'||p==='stop'&&m.method!=='Решение судей')&&!f.down){
+        // The winner walks about with raised arms once the last punch is finished.
+        if(f.move)Object.assign(s,{blend:9})
+        else Object.assign(s,{pose:'raised',walking:.45,stride:time*6.4,turn:7,blend:6,target:null})
+      }
       if(p==='rest'){
         const c=i?1:-1
         const leave=REST/HZ-m.wait/HZ
@@ -338,7 +342,7 @@ export function createRing(renderer,m,faces){
         else Object.assign(s,{pose:'fall',u})
       }
       if(p==='up'&&m.lastDown===i)Object.assign(s,{pose:'rise',u:.72+.28*progress(1.7),floor:1-smooth(progress(1.7),.4,.9),blend:9})
-      if(p==='stop'&&!f.down)Object.assign(s,{pose:m.winner===i?'hop':'stand',vx:0,vz:0,block:0,move:null})
+      if(p==='stop'&&m.method==='Решение судей')Object.assign(s,{pose:m.winner===i?'hop':'stand',vx:0,vz:0,block:0,move:null})
       if(p==='touch')Object.assign(s,{pose:'touch',vx:0,vz:0,blend:4})
       if(p==='bell')Object.assign(s,{pose:'stance'})
     })
@@ -409,17 +413,15 @@ export function createRing(renderer,m,faces){
       const u=progress(REST/HZ)
       v.set(-.15-.35*u,1.15,.85+.2*u);v2.set(-2.05,.98,1.28)
       film('rest'+m.round,v,v2,46,3)
-    }else if(p==='down'||p==='up'){
+    }else if(p==='down'||p==='up'||p==='stop'&&m.method!=='Решение судей'){
       // Across the fallen boxer, towards the counting referee.
-      const f=m.fighters[m.lastDown],s=ref.side
-      v.set(f.x+f.fz*s*2.9-f.fx*.6,1.75,f.z-f.fx*s*2.9-f.fz*.6);v2.set(f.x-f.fx*.45,.72,f.z-f.fz*.45)
-      film('down',v,v2,50,3)
+      const f=m.fighters[p==='stop'?m.last:m.lastDown],s=ref.side
+      v.set(f.x+f.fz*s*3.1-f.fx*.5,1.85,f.z-f.fx*s*3.1-f.fz*.5);v2.set(f.x+f.fx*.1,hero.down&&p==='down'?.5:.86,f.z+f.fz*.1) // Clear of the button.
+      film('down',v,v2,54,3)
       near.value=eye.distanceTo(v.set(f.x,.3,f.z))-1
     }else if(p==='stop'){
-      const lost=m.fighters[m.last??1],q=Math.atan2(lost.x-m.ref.x,lost.z-m.ref.z)+.55-.5*progress(5)
-      if(m.method==='Решение судей'){v.set(2.4,1.9,2.6);v2.set(0,1.1,0)}
-      else{v.set(clamp(lost.x+Math.sin(q)*3.3,-2.8,2.8),1.75,clamp(lost.z+Math.cos(q)*3.3,-2.8,2.8));v2.set(lost.x,.86,lost.z)}
-      film('stop',v,v2,58,3)
+      v.set(2.4,1.9,2.6);v2.set(0,1.1,0)
+      film('stop',v,v2,48,3)
     }else if(p==='result'){
       const q=Math.sin(time*.32)*.3
       v.set(Math.sin(q)*2.8+.15,1.42,Math.cos(q)*2.8);v2.set(innerWidth>innerHeight?.66:0,1.2,0)

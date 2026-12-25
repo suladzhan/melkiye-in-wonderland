@@ -161,6 +161,22 @@ async function phone(){
   assert.equal(await page.until('down'),'down')
   await page.run(3)
   await page.snap('count')
+  // The winner walks with both gloves above his head. Names are part of the clothes.
+  const winner=await page.evaluate(()=>{
+    const {actors}=window.testBoxing.ring,{places}=actors[1].figure
+    return ['HandL','HandR'].map(k=>places[k].y-places.Neck.y)
+  })
+  assert.ok(winner.every(y=>y>.1),winner.join())
+  const prints=await page.evaluate(()=>{
+    const out=[]
+    for(const f of window.testBoxing.ring.figures)f.root.traverse(o=>{
+      if(!o.name.endsWith('Print'))return
+      const cloth=o.parent.children.filter(c=>c.isSkinnedMesh&&c!==o&&c.geometry.attributes.position===o.geometry.attributes.position)
+      out.push([o.isSkinnedMesh,cloth.length,cloth[0]?.skeleton===o.skeleton,o.geometry.index.count>0])
+    })
+    return out
+  })
+  assert.deepEqual(prints,Array(3).fill([true,1,true,true])) // Two belts and one back.
   const rise=await at('#bx-rise',4) // It never stops pulsing, so tap the spot itself.
   for(let i=0;i<22&&await page.get(()=>window.testBoxing.m.phase)==='down';i++){await page.touchscreen.tap(rise.x,rise.y);await page.run(.1)}
   assert.equal(await page.get(()=>window.testBoxing.m.phase),'up')

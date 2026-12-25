@@ -189,6 +189,7 @@ function knock(m,f,by){
   f.downs++;f.falls++
   const id=by.move.id
   still(f)
+  Object.assign(by,{lap:0,lapT:0,kx:0,kz:0,next:null,block:0,guarding:false,dodge:null})
   f.down={t:0,rise:0,back:MOVES[id].at!=='leg'}
   m.count=0
   m.effort=0
@@ -208,6 +209,33 @@ function knock(m,f,by){
     return
   }
   setPhase(m,'down',99,{who:f.i,id})
+}
+// While the referee counts, the winner strolls behind him with raised arms.
+function stroll(m,f,o){
+  if(o.move){ // First the punch that did it is carried through.
+    o.move.t+=DT
+    if(o.move.t>=o.move.start+o.move.end*.8)o.move=null
+    o.vx=o.vz=0
+    return
+  }
+  const s=m.ref.side,bx=f.x-f.fx*.7,bz=f.z-f.fz*.7
+  const spot=o.lap%2?[1.9,.35]:[1.45,1.75]
+  const tx=clamp(f.x+f.fx*spot[0]-f.fz*s*spot[1],-2.4,2.4),tz=clamp(f.z+f.fz*spot[0]+f.fx*s*spot[1],-2.4,2.4)
+  let x=tx-o.x,z=tz-o.z
+  const d=Math.hypot(x,z)||1
+  o.lapT+=DT
+  if(d<.2||o.lapT>2.6){o.lap++;o.lapT=0}
+  x/=d;z/=d
+  // Around the fallen boxer and the referee, never over them.
+  for(const [px,pz,r] of [[bx,bz,1.3],[m.ref.x,m.ref.z,.8]]){
+    const ax=o.x-px,az=o.z-pz,q=Math.hypot(ax,az)||1
+    if(q<r){x+=ax/q*(r-q)*4;z+=az/q*(r-q)*4}
+  }
+  const n=Math.max(1,Math.hypot(x,z))
+  o.vx+=(x/n*1.15-o.vx)*.05;o.vz+=(z/n*1.15-o.vz)*.05
+  o.x=clamp(o.x+o.vx*DT,-RING,RING);o.z=clamp(o.z+o.vz*DT,-RING,RING)
+  const speed=Math.hypot(o.vx,o.vz)
+  if(speed>.25){o.fx+=(o.vx/speed-o.fx)*.05;o.fz+=(o.vz/speed-o.fz)*.05}
 }
 function finish(m,winner,method,loser){
   m.winner=winner
@@ -373,12 +401,7 @@ function referee(m){
     // Beside the shoulder of the fallen fighter, away from the winner.
     tx=f.x-f.fz*.88*r.side-f.fx*.35;tz=f.z+f.fx*.88*r.side-f.fz*.35
     look=f
-    const c=(Math.abs(o.x+2.2)+Math.abs(o.z+2.2)<Math.abs(o.x-2.2)+Math.abs(o.z-2.2))?-2.2:2.2
-    if(m.phase==='down'){
-      const x=c-o.x,z=c-o.z,d=Math.hypot(x,z)
-      o.vx=d>.1?x/d*1.7:0;o.vz=d>.1?z/d*1.7:0
-      o.x+=o.vx*DT;o.z+=o.vz*DT
-    }
+    stroll(m,f,o)
   }else{
     const cx=(a.x+b.x)/2,cz=(a.z+b.z)/2
     let best=-9
@@ -499,6 +522,9 @@ export function step(m,controls=idle){
       }
       if(m.count>=1&&(f.i?m.count>=f.down.up&&m.count<=10:m.effort>=100)){
         f.down=null
+        const o=other(m,f)
+        Object.assign(o,{vx:0,vz:0,move:null})
+        face(m)
         f.hp=Math.max(26,56-9*f.falls)*(f.i?f.maxHp/100:1)
         f.stamina=62
         setPhase(m,'up',1.7,{who:f.i})
