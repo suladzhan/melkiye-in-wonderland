@@ -38,6 +38,31 @@ export function ambience(id){
 export function setEffectVolume(level) {
   if (mixer) mixer.gain.value = level
 }
+// A motor effect driven by engine RPM through the same master volume as impacts.
+export function motor(){
+  if(!ctx)return
+  const gain=ctx.createGain()
+  gain.gain.value=0
+  gain.connect(mixer)
+  const voices=[1,2.01,3.016].map((ratio,i)=>{
+    const osc=ctx.createOscillator(),mix=ctx.createGain()
+    osc.type=i===0?'sawtooth':'triangle'
+    mix.gain.value=[.38,.26,.18][i]
+    osc.connect(mix).connect(gain)
+    osc.start()
+    return {osc,ratio}
+  })
+  return {
+    update(rpm,power){
+      for(const {osc,ratio} of voices)osc.frequency.setTargetAtTime(rpm*ratio/60,ctx.currentTime,.048)
+      gain.gain.setTargetAtTime(power*.13,ctx.currentTime,.041)
+    },
+    stop(){
+      gain.gain.setTargetAtTime(0,ctx.currentTime,.02)
+      for(const {osc} of voices)osc.stop(ctx.currentTime+.15)
+    }
+  }
+}
 export function enableEffects(level) {
   if (!window.AudioContext) return
   if (!ctx) {

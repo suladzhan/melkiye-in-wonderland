@@ -10,7 +10,8 @@ subjects=[
     (.209,.266,.418,.213,.365,.060,.19, -.017,'e8ac85','46291c'),
     (.200,.274,.389,.20, .342,.014,.195,-.052,'e5a37d','61371e'),
     (.198,.234,.413,.206,.346,.045,.164, .042,'f5b894','895531'),
-    (.252,.244,.444,.226,.292,.031,.141, .114,'f6b794','93613d')  # Amina
+    (.252,.244,.444,.226,.292,.031,.141, .114,'f6b794','93613d'), # Amina
+    (.203,.275,.404,.211,.382,.082,.181,-.042,'f2b893','45261c')  # Fatima
 ]
 # Each horizontal cross-section extends from the jaw through the back of the skull.
 outline=[
@@ -34,13 +35,13 @@ def profile(z):
 
 def head(t,i):
     w,h,spacing,ew,mouth,smile,nose,full,skin,hair=subjects[i]
-    base=joint(t,'Head'+str(i),(0,.029,[.814,.805,.793,.824,.838,.823,.717][i]))
+    base=joint(t,'Head'+str(i),(0,.029,[.814,.805,.793,.824,.838,.823,.717,.84][i]))
     base.scale=(w,w,h)
     face=Surface(base,'Sculpt'+str(i))
     def gauss(u,v):return exp(-u*u-v*v)
     def half(z):
         a,d,y=profile(z)
-        jaw=[.033,.008,.055,.024,.085,-.009,.062][i]
+        jaw=[.033,.008,.055,.024,.085,-.009,.062,.012][i]
         return a+full*gauss((z+.565)/.32,0)+jaw*gauss((z+.8)/.13,0),d,y
     def relief(x,z):
         x=abs(x)
@@ -100,7 +101,7 @@ def head(t,i):
         eye(base,i,s,pt,spacing,ew,skin,hair)
 
     def seam(u):
-        return [-.56,-.571,-.56,-.556,-.536,-.55,-.549][i]+smile*u*u+.004*cos(u*6)+[.02,.014,0,.028,-.005,.009,0][i]*u
+        return [-.56,-.571,-.56,-.556,-.536,-.55,-.549,-.554][i]+smile*u*u+.004*cos(u*6)+[.02,.014,0,.028,-.005,.009,0,.009][i]*u
     def lips(j,k):
         u=k/48-1
         f=(1-u*u)**.7
@@ -128,9 +129,9 @@ def head(t,i):
 def eye(base,i,s,pt,spacing,ew,skin,hair):
     """Lids, iris and catchlights share the same almond-shaped corneal surface."""
     eye=Surface(base,'Eyes'+str(i)+('L' if s<0 else 'R'))
-    eh=[.082,.086,.103,.078,.073,.096,.108][i]
+    eh=[.082,.086,.103,.078,.073,.096,.108,.08][i]
     def bounds(u):
-        z=[.006,.023,.002,.013,-.012,.013,.005][i]*u+.006*(1-u*u)
+        z=[.006,.023,.002,.013,-.012,.013,.005,.022][i]*u+.006*(1-u*u)
         f=max(0,1-u*u)**.73
         return z-eh*.7*f,z+eh*f
     def cornea(u,z):
@@ -144,7 +145,7 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
     def pigment(j,k):
         u,z=iris(j,k)
         dx,dy=(u+.054)*ew,(z-.011)*1.18
-        r=sqrt(dx*dx+dy*dy)/[.107,.114,.114,.107,.107,.114,.133][i]
+        r=sqrt(dx*dx+dy*dy)/[.107,.114,.114,.107,.107,.114,.133,.109][i]
         ray=sin(atan2(dy,dx)*25)
         c=mix('25151b',tone('58362c' if i==6 else '854326',1+ray*.153),clamp(.55-dy*5))
         c=mix(c,'201522',clamp((r-.76)*5))
@@ -165,7 +166,7 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
         if upper:
             crease=[(*pt(s*(spacing+ew*u),bounds(u)[1]+.039,.008),.003+.004*(1-u*u)) for u in [k/8-1 for k in range(17)]]
             eye.sweep(mix(skin,'88372b',.58),crease,n=6,steps=1,axis=(0,0,1))
-            for j in range(6 if i in (1,2,6) else 0):
+            for j in range(6 if i in (1,2,6,7) else 0):
                 u=.49+j*.089
                 x,y,z=cornea(u,bounds(u)[1])
                 eye.sweep('442021',[(x,y,z,.007),(x+s*.026,y+.023,z+.018,.0005)],steps=1,n=5)
@@ -181,9 +182,9 @@ def eye(base,i,s,pt,spacing,ew,skin,hair):
 
 def hairdo(base,i,hair):
     mass=Surface(base,'Hair'+str(i),'hair')
-    girls=i in (1,2,6)
-    rim=[.278,.665,.636,.756,.414,.347,.698][i]
-    width=[.139,.062,.064,.098,.098,.119,.043][i]
+    girls=i in (1,2,6,7)
+    rim=[.278,.665,.636,.756,.414,.347,.698,.617][i]
+    width=[.139,.062,.064,.098,.098,.119,.043,.086][i]
     crown=1.24+width
     def scalp(a,t,offset=0):
         ca=cos(a)

@@ -12,6 +12,27 @@ assets/horizons.*,,Project with OpenAI ImageGen,Project artwork,WebP atlas,Four 
 public/icon-*.png,,Project with OpenAI ImageGen,Project artwork,Resized from assets/icon.png,PWA icons
 assets/cast.*,,Project and supplied family references,Game use,Blender meshes with vertex colors and Blink shape keys,No embedded photos
 assets/football.*,,Project and supplied family references,Game use,Football kits and ball with reduced heads,tools/football.py
+assets/fatima.*,,Project,Project models,Portrait and match heads from the supplied description,tools/fatima.py
+assets/formula-cover.webp,https://tevy.dev/models/formula-car,tevy and project,CC0-1.0,Three.js render in red livery,tools/formula-cover.mjs
+assets/formula/player.glb,https://tevy.dev/models/formula-car,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD0
+assets/formula/rival.glb,https://tevy.dev/models/formula-car,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD2
+assets/formula/grandstand.glb,https://tevy.dev/models/grandstand,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD2
+assets/formula/pit-garage.glb,https://tevy.dev/models/pit-garage,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD1
+assets/formula/start-gantry.glb,https://tevy.dev/models/start-gantry,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD1
+assets/formula/track-footbridge.glb,https://tevy.dev/models/track-footbridge,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD1
+assets/formula/marshal-post.glb,https://tevy.dev/models/marshal-post,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD1
+assets/formula/floodlight-mast.glb,https://tevy.dev/models/floodlight-mast,tevy,CC0-1.0,Transcoded KTX2 maps to JPEG,v1 LOD1
+assets/formula/office-tower.glb,https://tevy.dev/models/office-tower,tevy,CC0-1.0,Transcoded KTX2 maps to PNG,v1 LOD2
+assets/formula/scots-pine.glb,https://tevy.dev/models/scots-pine,tevy,CC0-1.0,Transcoded KTX2 maps to PNG,v1 LOD2
+assets/formula/norway-spruce.glb,https://tevy.dev/models/norway-spruce,tevy,CC0-1.0,Transcoded KTX2 maps to PNG,v1 LOD2
+assets/formula/olive-tree.glb,https://tevy.dev/models/olive-tree,tevy,CC0-1.0,Transcoded KTX2 maps to PNG,v1 LOD2
+assets/formula/rock-outcrop.glb,https://tevy.dev/models/rock-outcrop,tevy,CC0-1.0,Transcoded KTX2 maps to PNG,v1 LOD2
+assets/formula/asphalt.webp,https://polyhaven.com/a/asphalt_02,Rob Tuytel via Poly Haven,CC0-1.0,1K diffuse to WebP,Track
+assets/formula/field.webp,https://polyhaven.com/a/aerial_grass_rock,Rob Tuytel via Poly Haven,CC0-1.0,512px diffuse WebP,Ground
+assets/formula/cloud.webp,https://polyhaven.com/a/kloofendal_48d_partly_cloudy,Poly Haven,CC0-1.0,3072px tonemapped WebP,Sky
+assets/formula/day.webp,https://polyhaven.com/a/kloofendal_43d_clear,Poly Haven,CC0-1.0,3072px tonemapped WebP,Sky
+assets/formula/dawn.webp,https://polyhaven.com/a/kloppenheim_06_puresky,Poly Haven,CC0-1.0,3072px tonemapped WebP,Sky
+formula/course.js,,Project,Project artwork,Procedural circuit geometry and markings,Three.js
 assets/team.png,,Project,Project artwork,Three.js render of football players and ball,Mode and difficulty menus
 assets/boxers.*,,Project,Project models,Blender skinned bodies with neutral tintable colors,tools/boxers.py -- bodies
 assets/rivals.*,,Project,Project models,Blender cartoon heads of 16 opponents and the referee,tools/boxers.py -- heads

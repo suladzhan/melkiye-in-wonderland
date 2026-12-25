@@ -1,11 +1,26 @@
 import * as T from 'three'
 import url from '../assets/football.web.glb?url'
+import fatimaUrl from '../assets/fatima.web.glb?url'
 import {loader} from '../scenery.js'
 import {portraitHead} from '../cast.js'
 
-let library
+let library,fatima
+export async function loadFatima(){
+  if(!fatima){
+    fatima=(await loader.loadAsync(fatimaUrl)).scene
+    fatima.traverse(node=>{
+      if(node.name.startsWith('Lenses')){
+        Object.assign(node.material,{transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false})
+      }
+    })
+  }
+}
+export function familyHead(index,detail=true){
+  if(index===7)return fatima.getObjectByName(detail?'FatimaPortrait':'FatimaMatch').clone()
+  return detail?portraitHead(index):library.getObjectByName('Head'+index).clone()
+}
 export async function loadPlayers(){
-  if(!library)library=(await loader.loadAsync(url)).scene
+  await Promise.all([loadFatima(),library||loader.loadAsync(url).then(g=>{library=g.scene})])
 }
 export function matchBall(){
   return library.getObjectByName('MatchBall').clone()
@@ -50,8 +65,7 @@ export function footballer(p,detail=false){
   const kit=(p.team||0)+(p.keeper?2:0)
   const root=library.getObjectByName('Kit'+kit).clone()
   const chest=root.getObjectByName('Chest'+kit)
-  const head=p.team?library.getObjectByName('Rival'+p.look).clone():
-    detail?portraitHead(p.head):library.getObjectByName('Head'+p.head).clone()
+  const head=p.team?library.getObjectByName('Rival'+p.look).clone():familyHead(p.head,detail)
   head.position.set(0,.834,-.015)
   head.scale.multiplyScalar(detail?1.04:1.2)
   const lettering=[printing(p,true),printing(p,false)]

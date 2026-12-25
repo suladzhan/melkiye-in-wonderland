@@ -7,7 +7,8 @@ export const FAMILY=[
   {name:'Осман',year:2017,head:3,number:10},
   {name:'Аклима',year:2020,head:1,number:11},
   {name:'Мухаммад',year:2021,head:0,number:8},
-  {name:'Аниса',year:2023,head:2,number:5}
+  {name:'Аниса',year:2023,head:2,number:5},
+  {name:'Фатима',year:2011,head:7,number:17}
 ]
 export const LEVELS=[
   {name:'Лёгкий',speed:4.2,think:.61,spread:2.15,tackle:.63,save:.83},
@@ -26,6 +27,8 @@ export function clockText(m){
 }
 export function createMatch(choice=0,level=1,random=Math.random){
   const squad=[FAMILY[choice],...FAMILY.filter((_,i)=>i!==choice)]
+  // Keep the selected player on the pitch. Rotate the substitute between matches.
+  squad.splice(1+Math.floor(random()*(squad.length-1)),1)
   const pool=[...rivals]
   const players=Array.from({length:12},(_,i)=>{
     const team=Number(i>=6), role=i%6

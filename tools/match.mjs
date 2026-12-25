@@ -3,10 +3,13 @@ import {createMatch,step,clockText,passTarget,direction,HALF,HZ,BREAK,X,Z,R,FAMI
 
 const match=(id=0,level=1)=>createMatch(id,level,()=>.47)
 const advance=(m,ticks)=>{for(let i=0;i<ticks;i++)step(m)}
-assert.deepEqual(FAMILY.map(p=>p.year),[2016,2018,2017,2020,2021,2023])
-for(let i=0;i<6;i++){
+assert.deepEqual(FAMILY.map(p=>p.year),[2016,2018,2017,2020,2021,2023,2011])
+assert.equal(FAMILY[6].name,'Фатима')
+assert.ok(createMatch(0,1,()=>0).players.some(p=>p.name==='Фатима'))
+for(let i=0;i<FAMILY.length;i++){
   const m=match(i)
   assert.equal(m.players.length,12)
+  assert.equal(new Set(m.players.slice(0,6).map(p=>p.name)).size,6)
   assert.equal(m.players[0].name,FAMILY[i].name)
   for(const p of m.players){
     const q=passTarget(m,p,.4,-.6)

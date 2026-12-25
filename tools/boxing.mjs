@@ -48,7 +48,7 @@ async function phone(){
   for(const size of [{width:320,height:568},{width:390,height:844},{width:568,height:320},{width:844,height:390}]){
     await page.setViewportSize(size)
     const cards=await boxes(page,'.mode-choices button')
-    assert.equal(cards.length,3);inside(cards,size);apart(cards)
+    assert.equal(cards.length,4);inside(cards,size);apart(cards)
   }
   await page.setViewportSize({width:390,height:844})
   await page.tap('#mode-boxing')

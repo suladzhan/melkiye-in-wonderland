@@ -37,8 +37,56 @@
    <button id="mode-runner"><img alt=""><span><i data-icon="flag"></i>Раннер</span></button>
    <button id="mode-football"><img src="./assets/team.png" alt=""><span><i data-icon="football"></i>Футбол</span></button>
    <button id="mode-boxing"><img src="./assets/boxing.png" alt=""><span><i data-icon="boxing-glove"></i>Кикбоксинг</span></button>
+   <button id="mode-formula"><img src="./assets/formula-cover.webp" alt=""><span><i data-icon="gauge"></i>Formula 1</span></button>
  </div>
  <p id="mode-message" role="status"></p>
+</section>
+<section id="formula" class="hidden" aria-label="Formula 1">
+ <section id="gp-setup">
+  <header><button id="gp-back" aria-label="К выбору режима"><i data-icon="arrow-left"></i></button>
+   <h2>Formula <em>1</em></h2><span>Гран-при</span></header>
+  <div class="gp-grid">
+   <div class="gp-pilot">
+    <h3>Пилот</h3>
+    <div class="gp-paint">
+     <strong id="gp-name"></strong><b id="gp-number"></b>
+     <canvas id="gp-car" width="760" height="386" aria-label="Болид пилота"></canvas>
+    </div>
+    <div id="gp-drivers" role="group" aria-label="Пилоты"></div>
+    <h3>Сложность</h3>
+    <div id="gp-levels" role="group" aria-label="Сложность"></div>
+   </div>
+   <div class="gp-right">
+    <h3>Трасса <small>3 круга</small></h3>
+    <div id="gp-tracks" role="group" aria-label="Выбери трассу"></div>
+    <div class="gp-launch"><span>Рекорд заезда<b id="gp-record"></b></span>
+     <button id="gp-start">На старт <i data-icon="play"></i></button></div>
+   </div>
+  </div>
+  <p role="status" id="gp-status"></p>
+ </section>
+ <section id="gp-race" class="hidden">
+  <div class="gp-top">
+   <button id="gp-pause" aria-label="Пауза"><i data-icon="pause"></i></button>
+   <div id="gp-place"></div>
+   <button id="gp-camera" aria-label="Сменить камеру" title="Сменить камеру (C)"><i data-icon="camera"></i></button>
+   <div class="gp-time"><b id="gp-lap"></b><time id="gp-clock"></time></div>
+  </div>
+  <div id="gp-board"></div>
+  <svg id="gp-map" viewBox="0 0 160 112" aria-label="Схема гонки"></svg>
+  <div id="gp-message" role="status"></div>
+  <div id="gp-dash"><div><b id="gp-gear"></b><strong id="gp-speed"></strong> км/ч</div><i></i></div>
+  <div id="gp-pedals">
+   <button data-drive="left" aria-label="Влево">‹</button><button data-drive="right" aria-label="Вправо">›</button>
+   <button data-drive="brake">Тормоз</button><button data-drive="gas">Газ</button>
+  </div>
+  <section id="gp-dialog" class="hidden" aria-label="Гонка">
+   <div><h2></h2><p></p><button id="gp-resume">Продолжить</button>
+    <button id="gp-restart">Заново</button><button id="gp-change">Пилот и трасса</button>
+    <button id="gp-mute"></button><button id="gp-leave">К выбору режима</button>
+   </div>
+  </section>
+ </section>
 </section>
 <section id="football" class="hidden" aria-label="Футбол">
  <section id="difficulty" class="fb-page">
