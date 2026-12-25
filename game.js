@@ -49,13 +49,20 @@ import gauge from 'lucide-static/icons/gauge.svg?raw';
 import cameraIcon from 'lucide-static/icons/camera.svg?raw';
 import blocksIcon from 'lucide-static/icons/blocks.svg?raw';
 import crown from 'lucide-static/icons/crown.svg?raw';
+import sprayIcon from 'lucide-static/icons/spray-can.svg?raw';
+import bigUp from 'lucide-static/icons/arrow-big-up.svg?raw';
+import bigDown from 'lucide-static/icons/arrow-big-down.svg?raw';
+import switchCamera from 'lucide-static/icons/switch-camera.svg?raw';
+import fastForward from 'lucide-static/icons/fast-forward.svg?raw';
 import './football/style.css';
 import './boxing/style.css';
 import './formula/style.css';
 import './blocks/style.css';
+import './paintball/style.css';
 const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back,
   football:footballIcon,goal,'rotate-phone':phone,gauge,camera:cameraIcon,
-  'boxing-glove':gloveIcon,footprints:kick,shield,wind,blocks:blocksIcon,crown};
+  'boxing-glove':gloveIcon,footprints:kick,shield,wind,blocks:blocksIcon,crown,
+  'spray-can':sprayIcon,'arrow-big-up':bigUp,'arrow-big-down':bigDown,'switch-camera':switchCamera,'fast-forward':fastForward};
 for (const node of document.querySelectorAll('[data-icon]')) {
   node.innerHTML = icons[node.dataset.icon];
   node.firstElementChild.setAttribute('aria-hidden','true');
@@ -232,6 +239,7 @@ const MODES = {
   football:{name:'футбол',wait:'Готовим стадион…',load:()=>import('./football/app.js').then(m=>m.setupFootball)},
   boxing:{name:'кикбоксинг',wait:'Готовим ринг…',load:()=>import('./boxing/app.js').then(m=>m.setupBoxing)},
   formula:{name:'гонку',wait:'Готовим болиды…',load:()=>import('./formula/app.js').then(m=>m.setupFormula)},
+  paintball:{name:'пейнтбол',wait:'Готовим краску…',load:()=>import('./paintball/app.js').then(m=>m.setupPaintball)},
   blocks:{name:'блоки',wait:'Раскладываем фигуры…',load:()=>import('./blocks/app.js').then(m=>m.setupBlocks)},
 };
 const modes = {};

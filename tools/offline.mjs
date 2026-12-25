@@ -58,6 +58,17 @@ try{
  await p.waitForFunction(()=>document.querySelector('#gp-clock').textContent!=='0:00.000')
  await p.tap('#gp-pause')
  await p.tap('#gp-leave')
+ await p.tap('#mode-paintball')
+ await p.tap('#pb-levels-list button:first-child')
+ await p.tap('#pb-next')
+ // Every field has to work without a network.
+ for(const n of [1,2,3,4,5]){
+   await p.tap(`#pb-maps-list button:nth-child(${n})`)
+   await p.waitForSelector('#pb-play:not(.hidden)')
+   await p.tap('#pb-pause')
+   if(n<5){await p.tap('#pb-change');await p.waitForSelector('#pb-maps:not(.hidden)')}
+ }
+ await p.tap('#pb-leave')
  await p.setViewportSize({width:390,height:844})
  await p.tap('#mode-blocks')
  await p.waitForSelector('#blocks:not(.hidden)')
@@ -83,7 +94,7 @@ try{
  assert.equal(await p.locator('#pause-panel .collect-icon').getAttribute('src'),heart)
  assert.equal(await p.innerText('#pause-count'),'5')
  assert.deepEqual(failed,[])
- console.log('Manifest, icons, offline football, kickboxing, Formula 1, blocks, runner and five pickups passed')
+ console.log('Manifest, icons, offline football, kickboxing, Formula 1, blocks, paintball on five fields, runner and five pickups passed')
 }finally{
  await browser.close()
  server.httpServer.close()

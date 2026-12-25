@@ -38,9 +38,88 @@
    <button id="mode-football"><img src="./assets/team.png" alt=""><span><i data-icon="football"></i>Футбол</span></button>
    <button id="mode-boxing"><img src="./assets/boxing.png" alt=""><span><i data-icon="boxing-glove"></i>Кикбоксинг</span></button>
    <button id="mode-formula"><img src="./assets/formula-cover.webp" alt=""><span><i data-icon="gauge"></i>Formula 1</span></button>
+   <button id="mode-paintball"><img src="./assets/paintball-cover.webp" alt=""><span><i data-icon="spray-can"></i>Пейнтбол</span></button>
    <button id="mode-blocks"><img src="./assets/blocks-cover.webp" alt=""><span><i data-icon="blocks"></i>Блоки</span></button>
  </div>
  <p id="mode-message" role="status"></p>
+</section>
+<section id="paintball" class="hidden" aria-label="Пейнтбол">
+ <section id="pb-levels" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору режима"><i data-icon="arrow-left"></i></button>
+  <div class="fb-intro">
+   <h2>Пейнтбол</h2>
+   <img src="./assets/paintball-cover.webp" alt="">
+   <b>4 на 4 · 5 раундов</b>
+   <p>Выбили всю команду соперников — очко ваше</p>
+  </div>
+  <div class="fb-levels"><h3>Выбери сложность</h3><div id="pb-levels-list"></div></div>
+ </section>
+ <section id="pb-squad" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору сложности"><i data-icon="arrow-left"></i></button>
+  <div class="fb-preview">
+   <canvas width="480" height="660" aria-label="Игрок. Потяни, чтобы повернуть"></canvas>
+   <button id="pb-turn" class="bx-turn"><i data-icon="rotate-ccw"></i>Повернуть</button>
+  </div>
+  <div class="fb-lineup">
+   <h3>Кем играешь?</h3>
+   <div id="pb-kids"></div>
+   <button id="pb-next" class="btn bx-go"><i data-icon="play"></i>К полям</button>
+  </div>
+ </section>
+ <section id="pb-maps" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору игрока"><i data-icon="arrow-left"></i></button>
+  <h3></h3>
+  <div id="pb-maps-list"></div>
+  <p role="status"></p>
+ </section>
+ <section id="pb-match" class="hidden">
+  <div id="pb-play">
+   <div id="pb-paint"></div>
+   <div id="pb-touch"></div>
+   <div id="pb-cross"></div>
+   <div id="pb-hint" class="hidden"><i></i><span></span></div>
+   <div id="pb-stick" aria-label="Движение"><span></span></div>
+   <div id="pb-actions">
+    <button data-act="jump" class="jump"><i data-icon="arrow-big-up"></i><span>Прыжок</span><kbd>Пробел</kbd></button>
+    <button data-act="duck" class="duck" aria-pressed="false"><i data-icon="arrow-big-down"></i><span>Присесть</span><kbd>C</kbd></button>
+    <button data-act="fire" class="fire"><i data-icon="spray-can"></i><span>Краска</span><kbd>F</kbd></button>
+   </div>
+   <div id="pb-hud">
+    <div class="pb-team blue"><div></div><strong id="pb-blue">0</strong></div>
+    <div class="pb-time"><b id="pb-clock"></b><small id="pb-round"></small><div id="pb-rounds"></div></div>
+    <div class="pb-team orange"><div></div><strong id="pb-orange">0</strong></div>
+   </div>
+   <canvas id="pb-plan" aria-label="Карта поля"></canvas>
+   <div id="pb-feed"></div>
+   <div id="pb-drops" aria-label="Запас попаданий"></div>
+   <button id="pb-pause" class="circle" aria-label="Пауза"><i data-icon="pause"></i></button>
+   <button id="pb-camera" class="circle" aria-label="Сменить вид" aria-pressed="false"><i data-icon="switch-camera"></i></button>
+   <div id="pb-keys">WASD — бег · мышь или стрелки — поворот · левая кнопка или F — краска · Пробел — прыжок · C — присесть · V — вид</div>
+   <div id="pb-notice" class="hidden" role="status"><strong></strong><span></span></div>
+   <div id="pb-watch" class="hidden"><span></span><button id="pb-fast" aria-pressed="false"><i data-icon="fast-forward"></i>Быстрее</button></div>
+  </div>
+  <div id="pb-loading" class="hidden"><strong></strong><span>Готовим поле…</span></div>
+  <section id="pb-result" class="hidden">
+   <h2></h2><div id="pb-final"></div><div id="pb-path"></div><div id="pb-tables"></div><p id="pb-best"></p>
+   <div><button id="pb-other" class="plain">Другое поле</button><button id="pb-again" class="btn"><i data-icon="rotate-ccw"></i>Ещё раз</button><button id="pb-exit" class="plain">В меню</button></div>
+  </section>
+  <section id="pb-dialog" class="overlay hidden">
+   <div class="panel">
+    <h2>Пауза</h2><p></p>
+    <button class="btn" id="pb-resume"><i data-icon="play"></i>Продолжить</button>
+    <button class="btn secondary" id="pb-restart"><i data-icon="rotate-ccw"></i>Заново</button>
+    <button class="plain" id="pb-look"></button>
+    <button class="plain" id="pb-sound"></button>
+    <button class="plain" id="pb-change">Другое поле</button>
+    <button class="plain" id="pb-leave">В меню</button>
+   </div>
+  </section>
+ </section>
+ <section id="pb-rotate" class="hidden">
+  <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
+  <p>Для пейнтбола нужен горизонтальный экран</p>
+  <button class="btn secondary">Назад</button>
+ </section>
 </section>
 <section id="blocks" class="hidden" aria-label="Блоки">
  <canvas id="bk-canvas" aria-label="Поле 8 на 8. Перетащи фигуру снизу на поле. С клавиатуры: 1, 2, 3 — взять фигуру, стрелки — двигать, Enter — поставить"></canvas>

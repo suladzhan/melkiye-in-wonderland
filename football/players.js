@@ -19,6 +19,9 @@ export function familyHead(index,detail=true){
   if(index===7)return fatima.getObjectByName(detail?'FatimaPortrait':'FatimaMatch').clone()
   return detail?portraitHead(index):library.getObjectByName('Head'+index).clone()
 }
+export function guestHead(look){
+  return library.getObjectByName('Rival'+look).clone()
+}
 export async function loadPlayers(){
   await Promise.all([loadFatima(),library||loader.loadAsync(url).then(g=>{library=g.scene})])
 }
@@ -65,7 +68,7 @@ export function footballer(p,detail=false){
   const kit=(p.team||0)+(p.keeper?2:0)
   const root=library.getObjectByName('Kit'+kit).clone()
   const chest=root.getObjectByName('Chest'+kit)
-  const head=p.team?library.getObjectByName('Rival'+p.look).clone():familyHead(p.head,detail)
+  const head=p.team?guestHead(p.look):familyHead(p.head,detail)
   head.position.set(0,.834,-.015)
   head.scale.multiplyScalar(detail?1.04:1.2)
   const lettering=[printing(p,true),printing(p,false)]

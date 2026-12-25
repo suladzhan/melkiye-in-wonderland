@@ -64,7 +64,32 @@ def blocks():
     save('blocks','record',mix(1.8,*[(a,bell(note(n),1,4),g) for a,n,g in
         [(0,72,.7),(.13,72,.6),(.26,72,.6),(.39,79,.9),(.72,76,.7),(.86,79,.7),(1,84,1),(1,76,.6)]]),.85,.25)
 
-sets={'blocks':blocks}
+def paintball():
+    # Air marker: a soft hollow pop, nothing like a firearm.
+    for i,f in enumerate((430,470)):
+        save('paintball','pop%d'%(i+1),mix(.16,(0,glide(.14,f*1.7,f*.55,38,46),1),(0,puff(.05,900,4200,95),.5),(.012,puff(.1,300,1100,40),.25)),.7)
+    for i,(a,b_) in enumerate(((260,2600),(330,3200),(210,2100))):
+        save('paintball','splat%d'%(i+1),mix(.26,(0,puff(.2,a,b_,26),1),(0,glide(.12,420-40*i,120,40,30),.6),(.05,puff(.16,1400,5200,34),.35),(.1,puff(.1,500,2400,50),.3)),.8)
+    save('paintball','mark',mix(.34,(0,puff(.22,240,2400,20),1),(.02,mallet(note(88),.28,13,.3),.8),(.07,mallet(note(93),.26,13,.3),.8)),.85)
+    save('paintball','ouch',mix(.42,(0,puff(.26,160,1700,15),1),(0,glide(.36,310,120,12,10),.9)),.85)
+    save('paintball','out',mix(.8,*[(i*.1,mallet(note(n),.5,8,.35),.8) for i,n in enumerate((79,84,88))],(0,puff(.3,300,2800,14),.5)),.8)
+    save('paintball','gone',mix(.8,*[(i*.13,mallet(note(n),.5,7,.2),.8) for i,n in enumerate((67,62,57))],(0,puff(.3,200,1700,14),.6)),.8)
+    save('paintball','refill',mix(.5,*[(.04*i,puff(.03,1400+90*i,3600,120),.6+.03*i) for i in range(9)],(.38,glide(.1,300,620,40,30),.6)),.5)
+    save('paintball','full',mix(.24,(0,mallet(note(84),.2,16),.8),(.07,mallet(note(91),.17,16),.8)),.6)
+    save('paintball','jump',mix(.22,(0,glide(.2,210,420,18,14),1),(0,puff(.06,500,2400,60),.3)),.4)
+    save('paintball','land',mix(.16,(0,puff(.12,110,900,40),1),(0,glide(.1,120,60,40),.8)),.55)
+    save('paintball','duck',mix(.16,(0,puff(.14,600,2600,30),1)),.3)
+    save('paintball','drop',mix(.5,(0,mallet(note(79),.4,9),.7),(.09,mallet(note(86),.4,9),.7)),.6)
+    save('paintball','beep',mix(.18,(0,mallet(note(76),.17,18,.2),1)),.6)
+    horn=lambda sec,f:sum(np.sin(2*np.pi*f*k*t(sec))/k for k in (1,2,3,4,5))*np.minimum(1,t(sec)/.02)*np.exp(-t(sec)*1.4)
+    save('paintball','start',mix(.95,(0,low(horn(.8,392),3200),1),(0,low(horn(.8,494),3200),.8),(.03,puff(.4,900,4000,9),.12)),.75,.12)
+    save('paintball','round-win',mix(1.4,*[(a,bell(note(n),.9,4.6),g) for a,n,g in ((0,72,.7),(.11,76,.7),(.22,79,.8),(.36,84,1),(.36,76,.5))]),.85,.2)
+    save('paintball','round-lose',mix(1.1,*[(a,mallet(note(n),.7,5,.2),.9) for a,n in ((0,64),(.17,60),(.34,57))]),.7,.1)
+    save('paintball','round-draw',mix(.9,*[(a,mallet(note(n),.6,6,.3),.9) for a,n in ((0,69),(.16,69))]),.7,.1)
+    save('paintball','victory',mix(2.3,*[(a,bell(note(n),1.2,3.2),g) for a,n,g in
+        ((0,67,.7),(.14,72,.7),(.28,76,.7),(.42,79,.9),(.7,76,.6),(.84,79,.8),(1.0,84,1),(1.0,79,.6),(1.0,72,.6))]),.85,.3)
+
+sets={'blocks':blocks,'paintball':paintball}
 for name in sys.argv[1:] or sets:
     sets[name]()
     files=list((home/name).glob('*.wav'))

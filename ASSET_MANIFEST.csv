@@ -41,6 +41,9 @@ assets/boxing.png,,Project,Project artwork,Three.js render of three fighters,too
 public/sfx/boxing/*.wav,https://kenney.nl/assets/impact-sounds,Kenney and project,CC0-1.0 and project,Kenney impacts layered with synthesized sound,tools/boxing_sounds.py
 assets/blocks-cover.webp,,Project,Project artwork,Blender Cycles render,tools/blocks_cover.py
 public/sfx/blocks/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/arcade_sounds.py
+assets/paintball/*,,Project,Project models,Blender and Meshopt,tools/paintball.py and tools/paintballers.py
+assets/paintball-cover.webp,,Project,Project artwork,Rendered by the game,tools/paintball_art.mjs
+public/sfx/paintball/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/arcade_sounds.py
 football/stadium.js,,Project,Project artwork,Procedural pitch and stands,Three.js
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py
