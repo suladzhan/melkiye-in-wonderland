@@ -48,7 +48,7 @@ try{
  // The glove touch ends by itself, so a second tap may come too late.
  await p.tap('#bx-skip',{timeout:1500}).catch(()=>{})
  await p.waitForFunction(()=>/^0:5[0-8]$/.test(document.querySelector('#bx-clock').textContent))
- await p.tap('#bx-actions [data-act=jab]')
+ await p.tap('#bx-actions [data-act=hand]')
  await p.tap('#bx-pause')
  await p.tap('#bx-leave')
  await p.setViewportSize({width:390,height:844})

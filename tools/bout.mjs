@@ -92,6 +92,35 @@ assert.ok(!types(attacked('low',{dodge:'back'})).includes('hit'),'A step back do
   assert.ok(low.fighters[1].legs>0)
 }
 
+// A hand or a leg button turns into a varied series that fits the distance.
+{
+  const series=(kind,gap,n)=>{
+    const m=fight(),seen=[]
+    for(let i=0;i<n;i++){
+      m.fighters[1].hp=100;m.fighters[0].stamina=100;place(m,gap)
+      run(m,70,{attack:kind})
+      seen.push(m.events.find(e=>e.type==='swing').id)
+    }
+    return seen
+  }
+  assert.deepEqual(series('hand',.95,5),['jab','cross','hook','upper','jab'])
+  assert.deepEqual(series('hand',1.4,4),['jab','cross','jab','cross'])
+  assert.deepEqual(series('leg',1.2,3),['low','high','low'])
+}
+// Raising the guard just in time is rewarded. Holding it all the time is only a guard.
+{
+  const guard=early=>{
+    const m=fight();place(m,1)
+    const f=m.fighters[1];f.next='cross';f.nextT=.3
+    run(m,1,{block:early})
+    run(m,Math.round((f.move.start-.12)*HZ),{block:early})
+    run(m,Math.round(.2*HZ),{block:true})
+    return m.events.find(e=>e.type==='block')
+  }
+  assert.equal(guard(false).perfect,true)
+  assert.equal(guard(true).perfect,false)
+}
+
 // Repeating one punch and fighting out of breath both cost power.
 {
   const once=fight(),worn=fight()
@@ -161,28 +190,37 @@ function distanceBout(rig,random=seeded(9)){
   assert.equal(even.winner,null);assert.equal(even.verdict,'Ничья')
 }
 
-// Mindless patterns must not beat a legend: one rhythm, or a guard that never opens.
-function pattern(play){
+// Mindless patterns must not beat a legend: fists only, or a guard that never opens.
+function pattern(play,level=3){
   let wins=0
   for(let s=0;s<8;s++){
-    const m=createBout(s%4,3,s%4,seeded(900+s*7))
-    for(let i=0;m.phase!=='result';i++){if(canSkip(m))skip(m);step(m,{...play(i,distance(m)<1.1),effort:i%24===0?1:0});m.events.length=0}
+    const m=createBout(s%4,level,s%4,seeded(900+s*7))
+    for(let i=0,quiet=0;m.phase!=='result';i++){
+      if(canSkip(m))skip(m)
+      step(m,{...play(i,distance(m)<1.1),effort:i%24===0?1:0});m.events.length=0
+      // A bout must never wait for a referee who cannot reach the boxer.
+      quiet=m.phase==='down'&&!m.count?quiet+1:0
+      assert.ok(quiet<=3.3*HZ,`No count: level ${level}, seed ${s}`)
+    }
     wins+=m.winner===0
   }
   return wins
 }
-const rhythm=pattern((i,near)=>({x:0,y:near?0:1,attack:near&&i%60===5?['jab','cross'][Math.floor(i/60)%2]:null}))
-const shell=pattern(i=>({x:0,y:0,block:i%240<200,attack:i%240===205?'cross':i%240===225?'hook':null}))
-assert.ok(rhythm<=4&&shell<=4,rhythm+' '+shell)
+const fists=pattern((i,near)=>({x:0,y:near?0:1,attack:near&&i%30===5?'hand':null}))
+const shell=pattern(i=>({x:0,y:0,block:true,attack:i%150===5?'hand':null}))
+assert.ok(fists<=3&&shell<=3,fists+' '+shell)
+
+// Three buttons are enough for a child: hands alone, or legs alone, beat the first two levels.
+for(const level of [0,1])for(const kind of ['hand','leg'])
+  assert.ok(pattern((i,near)=>({x:.2,y:near?0:1,attack:near&&i%40===5?kind:null}),level)>=6,level+kind)
 
 // The same seed gives the same bout, and harder rivals are really harder.
 function auto(level,seed){
   const random=seeded(seed),m=createBout(seed%4,level,seed%4,random)
-  const list=Object.keys(MOVES)
   for(let i=0;i<30*60*HZ&&m.phase!=='result';i++){
     if(canSkip(m))skip(m)
     const near=distance(m)<1.1
-    step(m,{x:.3,y:near?0:1,block:i%200<70,attack:near&&i%110===75?list[Math.floor(i/110)%6]:null,effort:i%24===0?1:0})
+    step(m,{x:.3,y:near?0:1,block:i%400<70,attack:near&&i%50===5?(i%150===5?'leg':'hand'):null,effort:i%24===0?1:0})
     m.events.length=0
     for(const f of m.fighters)assert.ok(Number.isFinite(f.x+f.z+f.hp+f.stamina)&&f.stamina<=100)
   }

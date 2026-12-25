@@ -251,12 +251,12 @@ export async function setupBoxing(renderer,exit,audio,save){
   }
   const advice=()=>{
     const [a,b]=m.fighters.map(f=>f.stats)
-    if(m.fighters[0].stats.blocked+a.evaded<4)return 'Замах соперника виден заранее. Держи блок или уклоняйся.'
+    if(a.blocked<4)return 'Замах соперника виден заранее. Успевай поднять блок.'
     if(a.thrown>12&&a.landed/a.thrown<.38)return 'Много ударов мимо. Подойди на шаг ближе.'
-    if(a.evaded<3)return 'Уклонись и сразу бей. Ответный удар в полтора раза сильнее.'
-    if(a.kicks<3)return 'Лоу-кики замедляют соперника. Попробуй джеб, кросс и лоу-кик.'
-    if(m.fighters[0].legs>.3)return 'Береги ноги. От лоу-кика спасает шаг назад.'
-    return b.landed>a.landed?'Чередуй удары. Повторы соперник читает.':'Отличный раунд. Продолжай сериями!'
+    if(a.perfect<2)return 'Подними блок прямо перед ударом и сразу бей. Ответ будет сильнее.'
+    if(a.kicks<3)return 'Бей не только руками, но и ногами. Удар по ноге замедляет соперника.'
+    if(m.fighters[0].legs>.3)return 'Береги ноги. От удара по ноге спасает шаг назад.'
+    return b.landed>a.landed?'Чередуй руки и ноги. Повторы соперник угадывает.':'Отличный раунд. Продолжай сериями!'
   }
   function table(){
     const own=m.cards.map(c=>c.map(j=>j[0]).sort()[1]),his=m.cards.map(c=>c.map(j=>j[1]).sort()[1])
@@ -288,7 +288,7 @@ export async function setupBoxing(renderer,exit,audio,save){
       if(['bell','rest','down','stop','result','up'].includes(e.type))input.reset()
       if(e.type==='bell'){flash('Раунд '+m.round,m.round===ROUNDS?'Последний раунд':'Приготовься',2,'round');warned=false}
       if(e.type==='fight')flash('Бой!','',.8,'go')
-      if(e.type==='evade'&&e.who===0)flash('Уклон!','Бей в ответ',.8,'good')
+      if(e.type==='block'&&e.perfect)flash('Отличный блок!','Бей в ответ',.8,'good')
       if(e.type==='hit'&&e.counter&&e.by===0)flash('Контрудар!','',.8,'good')
       if(e.who===0&&(e.type==='hit'||e.type==='block'))sting=e.type==='hit'?Math.min(.85,.4+e.damage*.07):.16
       if(e.type==='break')flash(e.who===0?'Блок пробит!':'Защита пробита!','',.9,e.who===0?'bad':'good')
@@ -368,11 +368,12 @@ export async function setupBoxing(renderer,exit,audio,save){
     const delta=skipFrame?0:Math.min(dt,.25)
     skipFrame=false
     acc+=delta
-    const controls=input.sample()
+    const raw=input.sample(),[y,x]=ring.steer(raw.x,raw.y)
+    const controls={...raw,x,y}
     let used=false
     while(acc>=DT){
       step(m,controls)
-      if(!used){input.used();used=true}
+      if(!used){input.used();controls.attack=null;controls.effort=0;used=true}
       acc-=DT
       if(m.events.length)drain()
     }

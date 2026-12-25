@@ -82,36 +82,57 @@ async function phone(){
   for(const size of [{width:568,height:320},{width:667,height:375},{width:932,height:430},{width:844,height:390}]){
     await page.setViewportSize(size);await page.run()
     const list=await boxes(page,'#bx-actions button,#bx-stick,.bx-side,.bx-time,#bx-pause')
-    assert.equal(list.length,13);inside(list,size);apart(list)
+    assert.equal(list.length,8);inside(list,size);apart(list)
     list.filter(b=>b.id).forEach(b=>assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b)))
   }
   // Two thumbs at once: walk forward and punch, then walk and guard.
   const client=await page.context().newCDPSession(page)
   const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
   const at=async(id,n)=>{const b=(await boxes(page,id))[0];return {x:b.x+b.w/2,y:b.y+b.h/2,id:n}}
-  const stick=await at('#bx-stick',1),jab=await at('[data-act=jab]',2),block=await at('[data-act=block]',3)
+  const stick=await at('#bx-stick',1),hand=await at('[data-act=hand]',2),block=await at('[data-act=block]',3)
   const gap=()=>page.get(()=>{const [a,b]=window.testBoxing.m.fighters;return Math.hypot(a.x-b.x,a.z-b.z)})
   const before=await gap()
   await touch('touchStart',[stick])
-  await touch('touchMove',[{...stick,y:stick.y-50}])
+  // The rival stands up and to the right on the screen, so the thumb points there.
+  const toward={...stick,x:stick.x+34,y:stick.y-34}
+  await touch('touchMove',[toward])
   await page.run(.4)
   assert.ok(await gap()<before-.1)
-  await touch('touchStart',[{...stick,y:stick.y-50},jab]);await page.run(.05)
+  await touch('touchStart',[toward,hand]);await page.run(.05)
   assert.equal(await page.get(()=>window.testBoxing.m.fighters[0].move?.id),'jab')
-  await touch('touchEnd',[{...stick,y:stick.y-50}]);await page.run(.5)
-  await touch('touchStart',[{...stick,y:stick.y-50},block]);await page.run(.15)
+  await touch('touchEnd',[toward]);await page.run(.5)
+  await touch('touchStart',[toward,block]);await page.run(.15)
   assert.equal(await page.get(()=>window.testBoxing.m.fighters[0].guarding),true)
   await page.snap('guard')
   await touch('touchEnd',[]);await page.run(.15)
   assert.equal(await page.get(()=>window.testBoxing.m.fighters[0].guarding),false)
-  await page.tap('[data-act=dodge]');await page.run(.1)
-  assert.ok(await page.get(()=>!!window.testBoxing.m.fighters[0].dodge))
-  await page.run(.6)
-  for(const id of ['cross','hook','upper','low','high']){
-    await page.evaluate(()=>{window.testBoxing.m.fighters[0].stamina=100})
+  assert.equal(await page.locator('#bx-actions button').count(),3)
+  // One button gives a whole series.
+  await page.run(1.5)
+  const series=[]
+  for(const id of ['hand','hand','hand','hand','leg','leg']){
+    await page.evaluate(()=>{const {m}=window.testBoxing,[a,b]=m.fighters;a.stamina=100;b.hp=100;a.x=-.48;b.x=.48;a.z=b.z=0})
     await page.tap(`[data-act=${id}]`);await page.run(.05)
-    assert.equal(await page.get(()=>window.testBoxing.m.fighters[0].move?.id),id)
-    await page.run(1)
+    series.push(await page.get(()=>window.testBoxing.m.fighters[0].move?.id))
+    await page.run(.8)
+  }
+  assert.deepEqual(series,['jab','cross','hook','upper','low','high'])
+  // Wherever they fight, both heads are in the picture, apart, and clear of the controls.
+  const views=await page.evaluate(()=>{
+    const {m,ring}=window.testBoxing,out=[],[a,b]=m.fighters
+    for(let i=0;i<16;i++){
+      const angle=i*Math.PI/4,corner=i<8?0:1.5,cx=Math.cos(i*2.4)*corner,cz=Math.sin(i*2.4)*corner
+      for(let k=0;k<3;k++){
+        Object.assign(a,{x:cx-Math.cos(angle)*.6,z:cz-Math.sin(angle)*.6});Object.assign(b,{x:cx+Math.cos(angle)*.6,z:cz+Math.sin(angle)*.6})
+        window.testBoxing.run(.5)
+      }
+      out.push([a,b].map(f=>{const p=ring.camera.position.clone().set(f.x,1.55,f.z).project(ring.camera);return [(p.x+1)/2,(1-p.y)/2,p.z]}))
+    }
+    return out
+  })
+  for(const [h,r] of views){
+    for(const [x,y,z] of [h,r])assert.ok(z<1&&x>.12&&x<.88&&y>.12&&y<.62,JSON.stringify([h,r]))
+    assert.ok(r[0]-h[0]>.05,JSON.stringify([h,r]))
   }
   assert.ok(await page.get(()=>window.testBoxing.m.fighters[1].hp<window.testBoxing.m.fighters[1].maxHp))
 
@@ -181,23 +202,20 @@ async function desktop(){
   await page.evaluate(()=>window.testBoxing.calm())
   await page.until('fight')
   const hero=f=>page.get(f)
-  for(const [key,id] of [['KeyJ','jab'],['KeyK','cross'],['KeyU','hook'],['KeyI','upper'],['KeyL','low'],['KeyO','high']]){
+  for(const [key,id] of [['KeyJ','jab'],['KeyJ','cross'],['KeyK','low'],['KeyK','high']]){
     await page.evaluate(()=>{window.testBoxing.m.fighters[0].stamina=100})
     await page.keyboard.press(key);await page.run(.05)
     assert.equal(await hero(()=>window.testBoxing.m.fighters[0].move?.id),id)
     await page.run(1)
   }
+  await page.run(1)
   await page.mouse.click(500,360);await page.run(.05)
   assert.equal(await hero(()=>window.testBoxing.m.fighters[0].move?.id),'jab');await page.run(.8)
   await page.mouse.click(500,360,{button:'right'});await page.run(.05)
-  assert.equal(await hero(()=>window.testBoxing.m.fighters[0].move?.id),'cross');await page.run(.8)
+  assert.equal(await hero(()=>window.testBoxing.m.fighters[0].move?.id),'low');await page.run(.9)
   await page.keyboard.down('Space');await page.run(.15)
   assert.equal(await hero(()=>window.testBoxing.m.fighters[0].guarding),true)
   await page.keyboard.up('Space');await page.run(.1)
-  for(const [key,side] of [['KeyQ',-1],['KeyE',1]]){
-    await page.keyboard.press(key);await page.run(.05)
-    assert.equal(await hero(()=>window.testBoxing.m.fighters[0].dodge?.side),side);await page.run(.9)
-  }
   const place=()=>hero(()=>{const [a,b]=window.testBoxing.m.fighters;return Math.hypot(a.x-b.x,a.z-b.z)})
   const from=await place()
   await page.keyboard.down('KeyS');await page.run(.6);await page.keyboard.up('KeyS')

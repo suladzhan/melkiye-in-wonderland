@@ -12,6 +12,7 @@ from portraits import profile
 from mathutils import kdtree
 from mathutils.bvhtree import BVHTree
 import bpy
+import bmesh
 
 V=Vector
 
@@ -97,7 +98,7 @@ def armature(g):
     bpy.ops.object.mode_set(mode='OBJECT')
     return rig
 
-def bind(rig,skin,clothes):
+def bind(rig,skin,clothes,zone=None):
     """Heat weights on the body, then nearest body weights for every garment."""
     bpy.ops.object.select_all(action='DESELECT')
     skin.select_set(True)
@@ -123,6 +124,28 @@ def bind(rig,skin,clothes):
             scale=sum(w for _,w in best)
             for name,w in best:obj.vertex_groups[name].add([v.index],w/scale,'REPLACE')
         obj.modifiers.new('Armature','ARMATURE').object=rig
+    if zone:undercut(skin,clothes,zone)
+
+def undercut(skin,clothes,zone):
+    """Remove the body under solid garments, so that it can never show through a fold."""
+    skin.data.update()
+    # Everything between the hem and the waistband is covered by the shorts.
+    inside=[zone[0]<v.co.z<zone[1] and abs(v.co.x)<.33 for v in skin.data.vertices]
+    for obj in clothes:
+        if not obj.name.endswith('Vest'):continue
+        tree=BVHTree.FromPolygons([v.co[:] for v in obj.data.vertices],[p.vertices[:] for p in obj.data.polygons])
+        for i,v in enumerate(skin.data.vertices):
+            hit,normal,_,_=tree.find_nearest(v.co)
+            if (v.co-hit).dot(normal)<-.004:inside[i]=True
+    mesh=bmesh.new()
+    mesh.from_mesh(skin.data)
+    mesh.faces.ensure_lookup_table()
+    gone=[f for f in mesh.faces if all(inside[v.index] for v in f.verts)]
+    count=len(mesh.faces)
+    bmesh.ops.delete(mesh,geom=gone,context='FACES')
+    mesh.to_mesh(skin.data)
+    mesh.free()
+    print('WEIGHTS',skin.name,'faces under clothes removed',len(gone),'of',count)
 
 # ----------------------------------------------------------------- volumes
 def trunk(m,g,e=0,neck=True,caps=True,low=-.17):
@@ -271,7 +294,7 @@ def boxer(name,x,**k):
     skin=place(fuse(m,.0105,3,9000),rig,name+'Skin',flesh(g))
     clothes=shorts(rig,g)
     if name=='Kid':clothes+=vest(rig,g)
-    bind(rig,skin,clothes)
+    bind(rig,skin,clothes,(g.knee+.135,g.hip+.105*(g.neck-g.hip)/.6-.015))
     rig.location.x=x
     return rig
 

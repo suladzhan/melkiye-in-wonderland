@@ -138,10 +138,19 @@ export function createRing(renderer,m,faces){
   const set=arena.clone()
   scene.add(set)
   let stool
+  // Ropes and posts between the camera and the hero are not drawn.
+  const near={value:0}
   set.traverse(n=>{
     if(!n.isMesh)return
     if(['Platform','Ropes','Posts','Seat'].includes(n.name))n.receiveShadow=true
     if(['Posts','Seat'].includes(n.name))n.castShadow=true
+    if(n.name==='Ropes'||n.name==='Posts'){
+      n.material=keep(n.material.clone())
+      n.material.onBeforeCompile=s=>{
+        s.uniforms.near=near
+        s.fragmentShader='uniform float near;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','if(length(vViewPosition)<near)discard;')
+      }
+    }
     if(n.name==='Lamps'||n.name==='Neon')n.material=keep(new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:false}))
   })
   stool=set.getObjectByName('Stool')
@@ -260,7 +269,7 @@ export function createRing(renderer,m,faces){
   // --------------------------------------------------------------- camera
   const camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.045,70)
   const eye=new T.Vector3(),aim=new T.Vector3(),v=new T.Vector3(),v2=new T.Vector3(),seen=new T.Vector3()
-  let shot='',time=0,first=false,roll=0,shakeT=0,shakeN=0,excite=0,fallen=0,stride=0,beat=0,dolly=0,flashWait=0,punch=0
+  let shot='',time=0,heading=0,shakeT=0,shakeN=0,excite=0,fallen=0,stride=0,beat=0,dolly=0,flashWait=0,punch=0
   function lens(fov){
     const aspect=innerWidth/innerHeight
     // Keep the horizontal field natural on long phone screens.
@@ -268,47 +277,27 @@ export function createRing(renderer,m,faces){
     if(Math.abs(camera.fov-v)>.01||camera.aspect!==aspect){camera.fov=v;camera.aspect=aspect;camera.updateProjectionMatrix()}
   }
   const cut=name=>{const change=shot!==name;shot=name;return change}
-  function firstPerson(dt,still){
-    const f=figures[0],start=cut('eyes')
-    headAt(0,v)
-    // The camera sits at the brow, not inside the skull.
-    v2.set(hero.fx,0,hero.fz)
-    v.addScaledVector(v2,hero.down?0:.1)
-    const lying=!!hero.down
-    if(start)eye.copy(v)
-    else eye.lerp(v,1-Math.exp(-(lying?16:24)*dt))
-    headAt(1,v)
-    if(lying){
-      const u=smooth(hero.down.t,.1,1)
-      // Lights first, then the referee who bends into the picture.
-      v2.set(eye.x+hero.fx*.8,4.5,eye.z+hero.fz*.8)
-      seen.set(m.ref.x,1.5,m.ref.z)
-      v2.lerp(seen,smooth(hero.down.t,1.1,2.3)*.86)
-      v.lerp(v2,u)
-    }else if(m.phase==='down'||rival.down)v.y=Math.max(v.y,.25)
-    else{
-      v.y=v.y*.8+.31
-      // Glance down along a low kick, so that the shin is seen landing.
-      const k=hero.move
-      if(k?.id==='low')v.y-=.62*Math.sin(Math.PI*clamp(k.done?1-.5*(1-(k.t-k.start)/k.end):k.t/k.start*.5,0,1))
-    }
-    if(start)aim.copy(v)
-    else aim.lerp(v,1-Math.exp(-(m.phase==='fight'?13:5)*dt))
-    lens(60-punch*2.2)
+  /** Behind the right shoulder: the hero on the left, the opponent beyond the gloves. */
+  function follow(dt,still,zoom){
+    const start=cut('follow')
+    const gap=Math.hypot(rival.x-hero.x,rival.z-hero.z)
+    const want=Math.atan2(hero.fx,hero.fz)
+    if(start)heading=want
+    // Turning slower than the boxers keeps a circling exchange comfortable to watch.
+    heading+=Math.atan2(Math.sin(want-heading),Math.cos(want-heading))*(1-Math.exp(-3.2*dt))
+    const a=heading+Math.PI+.9,d=(2.7+.42*gap)*(1+zoom)
+    v.set(hero.x+Math.sin(a)*d,2.02+.5*zoom,hero.z+Math.cos(a)*d)
+    v2.set(mix(hero.x,rival.x,.5),1.12,mix(hero.z,rival.z,.5))
+    const k=start?1:1-Math.exp(-7*dt)
+    eye.lerp(v,k);aim.lerp(v2,k)
+    lens(47-punch*1.4)
     camera.position.copy(eye)
-    camera.lookAt(aim)
-    const d=hero.dodge,lean=d?Math.sin(Math.min(1,d.t/.38)*Math.PI)*d.side*.12:0
-    roll+=((still?0:lean)-roll)*(1-Math.exp(-18*dt))
-    let r=-roll
-    if(lying&&!still)r+=.5*smooth(hero.down.t,.05,.8)*Math.cos(hero.down.t*.8)
     if(!still&&shakeT>0){
-      const k=shakeN*(shakeT/.3)**2
-      camera.position.y+=Math.sin(time*71)*.018*k;camera.position.x+=Math.sin(time*57)*.018*k
-      r+=Math.sin(time*49)*.026*k
+      const n=shakeN*(shakeT/.3)**2
+      camera.position.y+=Math.sin(time*71)*.02*n;camera.position.x+=Math.sin(time*57)*.02*n
     }
-    camera.rotateZ(r)
-    f.head.visible=false
-    f.slim(true)
+    camera.lookAt(aim)
+    near.value=eye.distanceTo(v.set(hero.x,1,hero.z))-.55
   }
   function film(name,from,to,fov=38,ease=2.6){
     // Third-person shots start as a cut and then drift.
@@ -317,8 +306,7 @@ export function createRing(renderer,m,faces){
     eye.lerp(from,k);aim.lerp(to,k)
     lens(fov)
     camera.position.copy(eye);camera.lookAt(aim)
-    figures[0].head.visible=true
-    figures[0].slim(false)
+    near.value=0
   }
   const height=z=>z<-12.9?FLOOR+.84:z<-12.1?mix(FLOOR+.84,FLOOR+.4,(z+12.9)/.8):FLOOR+.4
 
@@ -329,7 +317,7 @@ export function createRing(renderer,m,faces){
     excite=Math.max(.12,excite-dt*.35)
     const p=m.phase,states=[{},{},{}]
     const progress=s=>1-m.wait/(s*HZ)
-    first=['bell','fight','up'].includes(p)||p==='down'
+    const live=p==='bell'||p==='fight'
     const moves=[hero,rival].map(f=>f.move&&{id:f.move.id,t:f.move.done?1+(f.move.t-f.move.start)/f.move.end:f.move.t/f.move.start})
     ;[hero,rival].forEach((f,i)=>{
       const s=states[i]
@@ -392,14 +380,6 @@ export function createRing(renderer,m,faces){
       Object.assign(b,{x:.76,z:0,fx:0,fz:1,vx:0,vz:0,pose:w===1||w===null?'winner':'loser',side:1,block:0,move:null})
       if(time%1.1<dt&&w===0)firework()
     }
-    if(first&&!hero.down){
-      // Open the guard a little, so that the gloves frame the view.
-      a.adjust=P=>{
-        const calm=1-hero.block
-        P[15]-=.1*calm+.02;P[23]+=.12*calm+.02;P[17]-=.2;P[25]-=.27;P[16]+=.03+.1*calm;P[24]+=.03+.085*calm
-        P[13]=0;P[12]*=.4
-      }
-    }
     actors.forEach((x,i)=>x.update(dt,states[i]))
     figures.forEach((f,i)=>{
       const walking=p==='walk'&&m.who===i
@@ -411,7 +391,7 @@ export function createRing(renderer,m,faces){
     stools.forEach((s,i)=>{s.visible=rest||p==='present'&&i!==m.who})
 
     // ------------------------------------------------------ choose a shot
-    if(first)firstPerson(dt,still)
+    if(live)follow(dt,still,p==='bell'&&!still?.55*(1-smooth(progress(2.1),0,.75)):0)
     else if(p==='walk'){
       const z=states[m.who].z,u=progress(4.4)
       v.set(1.15-1.5*u,height(z)+1.25+.5*u,z+3.9-.9*u);v2.set(0,height(z)+1.32,z)
@@ -429,6 +409,12 @@ export function createRing(renderer,m,faces){
       const u=progress(REST/HZ)
       v.set(-.15-.35*u,1.15,.85+.2*u);v2.set(-2.05,.98,1.28)
       film('rest'+m.round,v,v2,46,3)
+    }else if(p==='down'||p==='up'){
+      // Across the fallen boxer, towards the counting referee.
+      const f=m.fighters[m.lastDown],s=ref.side
+      v.set(f.x+f.fz*s*2.9-f.fx*.6,1.75,f.z-f.fx*s*2.9-f.fz*.6);v2.set(f.x-f.fx*.45,.72,f.z-f.fz*.45)
+      film('down',v,v2,50,3)
+      near.value=eye.distanceTo(v.set(f.x,.3,f.z))-1
     }else if(p==='stop'){
       const lost=m.fighters[m.last??1],q=Math.atan2(lost.x-m.ref.x,lost.z-m.ref.z)+.55-.5*progress(5)
       if(m.method==='Решение судей'){v.set(2.4,1.9,2.6);v2.set(0,1.1,0)}
@@ -488,7 +474,7 @@ export function createRing(renderer,m,faces){
     s.position.copy(point)
     s.material.rotation=Math.random()*6
     const own=e.by===0
-    Object.assign(s.userData,{t:0,size:blocked?.2:(own?.26:.34)+Math.min(.3,(e.damage||1)*.045),k:blocked?.5:own?.88:.62})
+    Object.assign(s.userData,{t:0,size:(blocked?.2:.28+Math.min(.3,(e.damage||1)*.045))*1.15,k:blocked?.5:.88})
     const n=blocked?3:Math.min(26,6+Math.round(e.damage*3))
     for(let i=0;i<n;i++){
       v2.set((Math.random()-.5)*3+(e.side||0)*-1.2,1+Math.random()*2.2,(Math.random()-.5)*3)
@@ -505,7 +491,7 @@ export function createRing(renderer,m,faces){
       v.copy(low?knees[who]:heads[who])
       const f=m.fighters[who]
       v.x+=f.fx*(low?.12:blocked?.34:.2);v.z+=f.fz*(low?.12:blocked?.34:.2);v.y-=low?0:.05
-      if(who)impact({...e,by,side:spec},v.clone(),blocked) // A star on the camera would hide the bout.
+      impact({...e,by,side:spec},v.clone(),blocked)
       if(who===0){shakeT=.3;shakeN=blocked?.35:Math.min(1.7,.5+e.damage*.17)}
       else if(e.heavy){shakeT=.16;shakeN=.35;punch=1}
       excite=Math.min(1.4,excite+(blocked?.02:.05+e.damage*.035))
@@ -513,7 +499,7 @@ export function createRing(renderer,m,faces){
     if(e.type==='down')excite=1.6
     if(e.type==='stop'||e.type==='result')excite=1.8
     if(e.type==='evade')excite=Math.min(1.4,excite+.12)
-    if(['bell','rest','touch','result'].includes(e.type)||e.type==='fight'&&!e.again)actors.forEach(a=>a.reset())
+    if(['bell','fight','rest','touch','result'].includes(e.type))actors.forEach(a=>a.reset())
   }
   function dispose(){
     figures.forEach(f=>f.dispose())
@@ -528,5 +514,23 @@ export function createRing(renderer,m,faces){
     key.dispose();key.shadow.map?.dispose()
     scene.clear()
   }
-  return {draw,event,dispose,camera,scene,figures,actors}
+  // Draw everything once behind the menu. Otherwise each first appearance stalls the bout.
+  draw(0,true)
+  const hiddenNodes=[],culled=[]
+  scene.traverse(n=>{
+    if(!n.visible){n.visible=true;hiddenNodes.push(n)}
+    if(n.frustumCulled){n.frustumCulled=false;culled.push(n)}
+  })
+  renderer.render(scene,camera)
+  hiddenNodes.forEach(n=>{n.visible=false})
+  culled.forEach(n=>{n.frustumCulled=true})
+  shot=''
+  /** Stick and keys follow the screen. Returns [ahead, side] relative to the opponent. */
+  function steer(x,y){
+    camera.getWorldDirection(v)
+    const n=Math.hypot(v.x,v.z)||1,fx=v.x/n,fz=v.z/n
+    const wx=fx*y-fz*x,wz=fz*y+fx*x
+    return [wx*hero.fx+wz*hero.fz,wz*hero.fx-wx*hero.fz]
+  }
+  return {draw,event,steer,dispose,camera,scene,figures,actors}
 }

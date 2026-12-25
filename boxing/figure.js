@@ -239,9 +239,6 @@ export function boxerFigure(data,{referee=false}={}){
     for(const o of owned)o.dispose()
     model.traverse(o=>o.skeleton?.dispose())
   }
-  /** The first-person view uses slimmer gloves, so that the opponent stays visible. */
-  const glove=gloves[0]?.scale.x
-  function slim(on){for(const g of gloves)g.scale.setScalar(glove*(on?.76:1))}
-  return {root,head,gloves,slim,apply,blink,dispose,places,frames,rest,size:rest.bones.Hips.p.y/.95,data}
+  return {root,head,gloves,apply,blink,dispose,places,frames,rest,size:rest.bones.Hips.p.y/.95,data}
 }
 export const REFEREE={name:'Судья',build:'Referee',skin:0xe8b08d,look:16}

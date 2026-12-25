@@ -1,12 +1,12 @@
 // Keyboard, mouse and any number of fingers feed one set of actions per step.
-const KEYS={KeyJ:'jab',KeyK:'cross',KeyU:'hook',KeyI:'upper',KeyL:'low',KeyO:'high'}
+const KEYS={KeyJ:'hand',KeyK:'leg'}
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']
 
 export function setupInput({surface,stick,actions,rise,active,down,pause,skip}){
   const keys=new Set()
-  const out={x:0,y:0,attack:null,block:false,dodge:null,effort:0}
+  const out={x:0,y:0,attack:null,block:false,effort:0}
   const knob=stick.querySelector('span')
-  let finger=null,shield=new Set(),turn=1
+  let finger=null,shield=new Set()
   function release(){
     finger=null
     knob.style.transform=''
@@ -15,7 +15,7 @@ export function setupInput({surface,stick,actions,rise,active,down,pause,skip}){
   }
   function reset(){
     keys.clear();shield.clear();release()
-    Object.assign(out,{x:0,y:0,attack:null,block:false,dodge:null,effort:0})
+    Object.assign(out,{x:0,y:0,attack:null,block:false,effort:0})
   }
   function direction(){
     if(finger)return finger.v
@@ -24,28 +24,18 @@ export function setupInput({surface,stick,actions,rise,active,down,pause,skip}){
     const r=Math.hypot(x,y)||1
     return {x:x/r,y:y/r}
   }
-  function slip(side){
-    const v=direction()
-    if(!side){
-      if(v.y<-.45&&Math.abs(v.x)<.6)side='back'
-      else if(Math.abs(v.x)>.25)side=v.x<0?'left':'right'
-      else side=(turn*=-1)<0?'left':'right'
-    }
-    out.dodge=side
-  }
   function act(id){
     if(down()){out.effort++;return}
     if(!active())return
-    if(id==='dodge')slip()
-    else if(id!=='block')out.attack=id
+    if(id!=='block')out.attack=id
   }
   surface.addEventListener('contextmenu',e=>e.preventDefault())
   surface.addEventListener('pointerdown',e=>{
     if(down()){out.effort++;return}
     if(!active())return
     if(e.pointerType==='mouse'){
-      if(e.button===0)out.attack='jab'
-      else if(e.button===2)out.attack='cross'
+      if(e.button===0)out.attack='hand'
+      else if(e.button===2)out.attack='leg'
       return
     }
     // The stick appears under the left thumb, wherever it lands.
@@ -101,7 +91,6 @@ export function setupInput({surface,stick,actions,rise,active,down,pause,skip}){
     if(MOVE.includes(e.code))keys.add(e.code)
     else if(e.code==='Space')keys.add('Space')
     else if(KEYS[e.code]){if(!e.repeat)out.attack=KEYS[e.code]}
-    else if(e.code==='KeyQ'||e.code==='KeyE'){if(!e.repeat)slip(e.code==='KeyQ'?'left':'right')}
     else return
     e.preventDefault()
   })
@@ -114,6 +103,6 @@ export function setupInput({surface,stick,actions,rise,active,down,pause,skip}){
       out.block=keys.has('Space')||shield.size>0
       return out
     },
-    used(){out.attack=out.dodge=null;out.effort=0}
+    used(){out.attack=null;out.effort=0}
   }
 }

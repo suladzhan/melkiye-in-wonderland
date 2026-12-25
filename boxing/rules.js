@@ -5,10 +5,10 @@ import {FIGHTERS,RIVALS} from './roster.js'
 export const HZ=120,DT=1/HZ,ROUNDS=10,ROUND=60*HZ,REST=15*HZ
 export const RING=2.58 // How close to the ropes a body can stand.
 export const LEVELS=[
-  {name:'Лёгкий',react:.42,defend:.26,dodge:.12,gap:1.6,tell:1.8,power:.62,hp:100,speed:1.3,combo:2,heart:0},
-  {name:'Нормальный',react:.32,defend:.44,dodge:.2,gap:1.22,tell:1.42,power:.8,hp:108,speed:1.55,combo:3,heart:1},
-  {name:'Тяжёлый',react:.25,defend:.6,dodge:.3,gap:.9,tell:1.18,power:1.04,hp:114,speed:1.78,combo:3,heart:2},
-  {name:'Очень тяжёлый',react:.19,defend:.72,dodge:.4,gap:.74,tell:1.04,power:.96,hp:114,speed:1.95,combo:4,heart:3}
+  {name:'Лёгкий',react:.42,defend:.26,dodge:.12,gap:1.6,tell:1.8,power:.72,hp:100,speed:1.3,combo:2,heart:0},
+  {name:'Нормальный',react:.32,defend:.44,dodge:.2,gap:1.22,tell:1.42,power:1.05,hp:108,speed:1.55,combo:3,heart:1},
+  {name:'Тяжёлый',react:.25,defend:.6,dodge:.3,gap:.9,tell:1.18,power:1.4,hp:114,speed:1.78,combo:3,heart:2},
+  {name:'Очень тяжёлый',react:.19,defend:.72,dodge:.4,gap:.74,tell:1.04,power:1.42,hp:114,speed:1.95,combo:4,heart:3}
 ]
 // start: wind-up before contact, end: recovery. Reach is measured centre to centre.
 export const MOVES={
@@ -16,9 +16,11 @@ export const MOVES={
   cross:{name:'Кросс',start:.18,end:.27,reach:1.46,damage:3.1,cost:5,side:1,at:'head',push:.75},
   hook:{name:'Хук',start:.21,end:.3,reach:1.2,damage:3.9,cost:6,side:-1,at:'head',push:.8},
   upper:{name:'Апперкот',start:.23,end:.34,reach:1.1,damage:4.6,cost:7,side:1,at:'head',push:.6},
-  low:{name:'Лоу-кик',start:.25,end:.35,reach:1.6,damage:2.5,cost:7,side:1,at:'leg',push:.3,kick:true},
-  high:{name:'Хай-кик',start:.36,end:.48,reach:1.62,damage:6.8,cost:12,side:1,at:'head',push:1.25,kick:true}
+  low:{name:'Лоу-кик',start:.25,end:.35,reach:1.6,damage:2.7,cost:5,side:1,at:'leg',push:.3,kick:true},
+  high:{name:'Хай-кик',start:.36,end:.48,reach:1.62,damage:6.6,cost:9,side:1,at:'head',push:1.25,kick:true}
 }
+// The player only chooses a hand or a leg. The boxer picks the technique.
+const CHAIN={hand:['jab','cross','hook','upper'],leg:['low','high']}
 const COMBOS={
   boxer:[['jab'],['jab','cross'],['jab','jab','cross'],['jab','cross','hook'],['jab','cross','hook','cross'],['cross','hook'],['jab','low']],
   kicker:[['low'],['jab','low'],['jab','cross','low'],['high'],['jab','high'],['cross','low'],['jab','cross','high']],
@@ -35,11 +37,11 @@ export function createBout(choice=0,level=1,rival=0,random=Math.random){
   const L=LEVELS[level]
   const make=(i,data,hp,power,speed,tell)=>({i,data,name:data.name,x:0,z:0,vx:0,vz:0,kx:0,kz:0,fx:0,fz:0,hp,maxHp:hp,
     stamina:100,legs:0,power,speed,tell,move:null,seq:0,next:null,nextT:0,block:0,guarding:false,dodge:null,dodgeWait:0,
-    stun:0,safe:0,counter:0,rest:9,last:'',repeat:0,recent:[],downs:0,falls:0,down:null,score:[0,0,0],
-    stats:{thrown:0,landed:0,kicks:0,blocked:0,evaded:0,power:0},round:{damage:0,hits:0,thrown:0}})
+    stun:0,safe:0,counter:0,rest:9,last:'',repeat:0,recent:[],chain:0,lastAt:-9,guardT:0,downs:0,falls:0,down:null,score:[0,0,0],
+    stats:{thrown:0,landed:0,kicks:0,blocked:0,perfect:0,evaded:0,power:0},round:{damage:0,hits:0,thrown:0}})
   const foe=RIVALS[level][rival]
   const m={choice,level,rival,random,phase:'walk',who:1,wait:4.4*HZ,round:1,ticks:0,elapsed:0,freeze:0,events:[],
-    fighters:[make(0,FIGHTERS[choice],100,1,1.95,1),make(1,foe,L.hp,L.power,L.speed,L.tell)],
+    fighters:[make(0,FIGHTERS[choice],100,1.42,1.95,1),make(1,foe,L.hp,L.power,L.speed,L.tell)],
     ai:{seen:0,act:null,actAt:0,hold:0,wall:0,plan:[],gap:1,turn:1,turnT:0,range:HOME[foe.type]},
     ref:{x:0,z:-1.9,fx:0,fz:1,side:1},cards:[],count:0,effort:0,winner:null,method:''}
   corners(m)
@@ -72,7 +74,7 @@ function announce(m){
     f.round={damage:0,hits:0,thrown:0}
   }
   m.ticks=0
-  Object.assign(m.ref,{x:1.1,z:1.1,side:1})
+  Object.assign(m.ref,{x:-1.35,z:-1.35,side:-1})
   m.ai.plan=[];m.ai.gap=.9;m.ai.act=null;m.ai.hold=0
   setPhase(m,'bell',2.1)
 }
@@ -85,7 +87,19 @@ export function skip(m){
 export const canSkip=m=>['walk','present','touch','rest'].includes(m.phase)
 
 // ------------------------------------------------------------------ fighters
+function choose(m,f,kind){
+  const list=CHAIN[kind],gap=distance(m)-.12
+  if(m.elapsed-f.lastAt>1.3||!list.includes(f.last))f.chain=0
+  for(let i=0;i<list.length;i++){
+    const id=list[(f.chain+i)%list.length]
+    if(MOVES[id].reach>=gap){f.chain+=i+1;return id}
+  }
+  f.chain=1
+  return list[0]
+}
 function begin(m,f,id){
+  if(CHAIN[id])id=choose(m,f,id)
+  f.lastAt=m.elapsed
   const spec=MOVES[id],foe=other(m,f)
   if(f.stamina<spec.cost*.6)return false
   f.repeat=f.last===id?f.repeat+1:0
@@ -124,14 +138,17 @@ function strike(m,f){
   const guarded=foe.guarding&&foe.stun<=0
   const nx=f.fx,nz=f.fz
   if(guarded){
-    const leak=spec.at==='leg'?.5:spec.kick?.3:.14
-    foe.stamina-=damage*1.5+1
-    foe.hp=Math.max(1,foe.hp-damage*leak)
+    const leak=spec.at==='leg'?.5:spec.kick?.3:.18
+    // A child who raises the guard just in time gets a free, stronger reply.
+    const perfect=foe.i===0&&foe.guardT<Math.min(.34,f.move.t)
+    if(perfect){foe.counter=1;foe.stats.perfect++}
+    foe.stamina-=(damage*1.5+1)*(perfect?.3:1)
+    foe.hp=Math.max(1,foe.hp-damage*leak*(perfect?.3:1))
     foe.kx+=nx*spec.push*.9;foe.kz+=nz*spec.push*.9
     foe.stats.blocked++
     f.move.result='blocked'
-    f.round.damage+=damage*leak*.5
-    emit(m,'block',{who:foe.i,id:f.move.id,damage})
+    f.round.damage+=damage*leak
+    emit(m,'block',{who:foe.i,id:f.move.id,damage,perfect})
     if(foe.stamina<=0){
       foe.stamina=22;foe.stun=.75;foe.guarding=false
       emit(m,'break',{who:foe.i})
@@ -181,7 +198,11 @@ function knock(m,f,by){
   const rise=2.6+f.falls*1.9+m.random()*3.4-heart*.75+(f.falls>4?3:0)
   f.down.up=f.i?Math.max(4,Math.ceil(rise)):99
   // Slide far enough from the ropes to lie flat and leave space for the referee.
-  f.x=clamp(f.x,-1.75,1.75);f.z=clamp(f.z,-1.75,1.75)
+  f.x=clamp(f.x,-1.6,1.6);f.z=clamp(f.z,-1.6,1.6)
+  // The referee counts on the side where he already stands, unless the ropes are too close.
+  const spot=s=>Math.max(Math.abs(f.x-f.fz*.88*s-f.fx*.35),Math.abs(f.z+f.fx*.88*s-f.fz*.35))
+  const side=(m.ref.x-f.x)*-f.fz+(m.ref.z-f.z)*f.fx<0?-1:1
+  m.ref.side=spot(side)>2.35&&spot(-side)<spot(side)?-side:side
   if(f.downs>=3){
     finish(m,by.i,'ТКО',f.i)
     return
@@ -229,6 +250,7 @@ function fighter(m,f,want){
     emit(m,'dodge',{who:f.i})
   }
   f.guarding=!!want.block&&!busy&&!f.move&&!f.dodge
+  f.guardT=want.block?f.guardT+DT:0 // Counts from the press, so holding the button is never perfect.
   f.block+=((f.guarding?1:0)-f.block)*.12
   // Movement is relative to the opponent, as both boxers always face each other.
   let ahead=busy?0:want.y||0,side=busy?0:want.x||0
@@ -277,7 +299,10 @@ function think(m){
     // One punch over and over, or the same two in turn, are easy to read.
     const same=foe.recent.filter(id=>id===foe.move.id).length
     const pair=foe.recent.length>5&&new Set(foe.recent.slice(-6)).size<3?2.4:0
-    const habit=Math.max(Math.min(foe.repeat,5),pair,same-3)*[.25,.6,.9,1][m.level]
+    // Fists only, or legs only, are just as easy to read.
+    const legs=foe.recent.filter(id=>MOVES[id].kick).length
+    const mono=foe.recent.length>6&&(legs===0||legs===7)?1.6:0
+    const habit=Math.max(Math.min(foe.repeat,5),pair,same-3,mono)*[.1,.4,.85,1][m.level]
     const chance=clamp(L.defend+.15*habit-.35*tired+(type==='counter'?.09:0)+(hurt?.1:0),0,.94)
     if(gap<spec.reach+.12&&rnd()<chance){
       a.act=rnd()<L.dodge+(type==='counter'?.16:0)&&spec.at!=='leg'?(rnd()<.35?'back':rnd()<.5?'left':'right'):'block'
@@ -347,7 +372,6 @@ function referee(m){
     const o=other(m,f)
     // Beside the shoulder of the fallen fighter, away from the winner.
     tx=f.x-f.fz*.88*r.side-f.fx*.35;tz=f.z+f.fx*.88*r.side-f.fz*.35
-    if(Math.max(Math.abs(tx),Math.abs(tz))>2.7)r.side*=-1
     look=f
     const c=(Math.abs(o.x+2.2)+Math.abs(o.z+2.2)<Math.abs(o.x-2.2)+Math.abs(o.z-2.2))?-2.2:2.2
     if(m.phase==='down'){
@@ -359,9 +383,9 @@ function referee(m){
     const cx=(a.x+b.x)/2,cz=(a.z+b.z)/2
     let best=-9
     for(const s of [1,-1]){
-      // Circle on the open side of the exchange and never cross between them.
+      // Circle on the open side of the exchange, away from the camera, and never cross between them.
       const x=clamp(cx-a.fz*2.05*s,-2.62,2.62),z=clamp(cz+a.fx*2.05*s,-2.62,2.62)
-      const room=Math.hypot(x-cx,z-cz)+(s===r.side?.5:0)
+      const room=Math.hypot(x-cx,z-cz)+(s===r.side?.5:0)+(s<0?1.1:0)
       if(room>best){best=room;tx=x;tz=z;r.pick=s}
     }
     r.side=r.pick
@@ -372,7 +396,7 @@ function referee(m){
   const speed=Math.min(2.3,d*2.6)
   if(d>.02){x/=d;z/=d}
   for(const f of m.fighters){
-    const px=r.x-f.x,pz=r.z-f.z,q=Math.hypot(px,pz)||1,near=f.down?.86:1.05
+    const px=r.x-f.x,pz=r.z-f.z,q=Math.hypot(px,pz)||1,near=f.down?.86:m.phase==='fight'||m.phase==='bell'?1.05:.6
     if(q<near){x+=px/q*(near-q)*3;z+=pz/q*(near-q)*3}
   }
   r.vx=x*speed;r.vz=z*speed
@@ -461,7 +485,8 @@ export function step(m,controls=idle){
       const f=m.fighters.find(f=>f.down)
       f.down.t+=DT
       referee(m)
-      const near=Math.hypot(m.ref.x-f.x,m.ref.z-f.z)<1.35||m.count>0
+      // The count starts within three seconds even if the way to the boxer is blocked.
+      const near=Math.hypot(m.ref.x-f.x,m.ref.z-f.z)<1.35||m.count>0||f.down.t>1.8
       if(near&&--m.beat<=0){
         m.count++
         m.beat=1.08*HZ
@@ -488,6 +513,7 @@ export function step(m,controls=idle){
         const x=(b.x-a.x),z=(b.z-a.z),r=Math.hypot(x,z)||1
         a.x=-x/r*.85;a.z=-z/r*.85;b.x=x/r*.85;b.z=z/r*.85
         a.safe=b.safe=.8
+        Object.assign(m.ref,{x:z/r*1.95,z:-x/r*1.95,side:-1})
         m.ai.plan=[];m.ai.gap=.8
         face(m)
         setPhase(m,'fight',99,{again:true})
