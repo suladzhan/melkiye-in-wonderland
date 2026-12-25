@@ -39,6 +39,8 @@ assets/rivals.*,,Project,Project models,Blender cartoon heads of 16 opponents an
 assets/arena.*,,Project,Project models,Blender and Meshopt,tools/arena.py
 assets/boxing.png,,Project,Project artwork,Three.js render of three fighters,tools/boxing-cover.mjs
 public/sfx/boxing/*.wav,https://kenney.nl/assets/impact-sounds,Kenney and project,CC0-1.0 and project,Kenney impacts layered with synthesized sound,tools/boxing_sounds.py
+assets/blocks-cover.webp,,Project,Project artwork,Blender Cycles render,tools/blocks_cover.py
+public/sfx/blocks/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/arcade_sounds.py
 football/stadium.js,,Project,Project artwork,Procedural pitch and stands,Three.js
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py

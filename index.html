@@ -38,8 +38,28 @@
    <button id="mode-football"><img src="./assets/team.png" alt=""><span><i data-icon="football"></i>Футбол</span></button>
    <button id="mode-boxing"><img src="./assets/boxing.png" alt=""><span><i data-icon="boxing-glove"></i>Кикбоксинг</span></button>
    <button id="mode-formula"><img src="./assets/formula-cover.webp" alt=""><span><i data-icon="gauge"></i>Formula 1</span></button>
+   <button id="mode-blocks"><img src="./assets/blocks-cover.webp" alt=""><span><i data-icon="blocks"></i>Блоки</span></button>
  </div>
  <p id="mode-message" role="status"></p>
+</section>
+<section id="blocks" class="hidden" aria-label="Блоки">
+ <canvas id="bk-canvas" aria-label="Поле 8 на 8. Перетащи фигуру снизу на поле. С клавиатуры: 1, 2, 3 — взять фигуру, стрелки — двигать, Enter — поставить"></canvas>
+ <button id="bk-pause" class="circle" aria-label="Пауза"><i data-icon="pause"></i></button>
+ <div id="bk-best" title="Рекорд"><i data-icon="crown"></i><span>0</span></div>
+ <div id="bk-score">0</div>
+ <div id="bk-combo" class="hidden"></div>
+ <p id="bk-status" role="status"></p>
+ <section id="bk-dialog" class="overlay hidden">
+  <div class="panel">
+   <h2></h2>
+   <div class="bk-total">Счёт<b id="bk-final"></b></div>
+   <div class="bk-stats"><div>Рекорд<b id="bk-final-best"></b></div><div>Линии<b id="bk-final-lines"></b></div><div>Комбо<b id="bk-final-combo"></b></div></div>
+   <button class="btn" id="bk-resume"><i data-icon="play"></i>Продолжить</button>
+   <button class="btn secondary" id="bk-restart"><i data-icon="rotate-ccw"></i><span></span></button>
+   <button class="plain" id="bk-sound"></button>
+   <button class="plain" id="bk-leave">В меню</button>
+  </div>
+ </section>
 </section>
 <section id="formula" class="hidden" aria-label="Formula 1">
  <section id="gp-setup">

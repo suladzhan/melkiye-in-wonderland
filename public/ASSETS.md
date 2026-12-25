@@ -17,6 +17,7 @@
 | Небо над трассами | [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy), [Kloofendal 43d Clear](https://polyhaven.com/a/kloofendal_43d_clear), [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) | Poly Haven, CC0. Панорамы уменьшены и сохранены в WebP |
 | Геометрия десяти трасс, разметка и ограждения | Созданы в formula/tracks.js и formula/course.js | Материалы проекта |
 | Бойцы, соперники, судья, ринг и зал | Созданы для игры в tools/boxers.py, tools/arena.py и boxing/ring.js | Модели проекта. Соперники верхних уровней — мультяшные образы, не портреты. Они не связаны со спортсменами и не одобрены ими |
+| Блоки, поле и обложка головоломки | Рисуются в blocks/view.js, обложка создана в tools/blocks_cover.py | Материалы проекта |
 | Лица героев, костюмы и транспорт | Геометрия и цвета вершин по семейным референсам | Исходные изображения и фототекстуры лиц в текущие модели не встроены |
 | Дороги и придорожные объекты | Исходная игра Сулеймана Джанхуватова с доработками | Материалы проекта |
 | Пять собираемых предметов и их значки | Построены в Three.js в collectibles.js | Материалы проекта |
@@ -28,6 +29,7 @@
 - [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) · CC0 · click_002, pluck_001, drop_002, select_004. Лицензия в sfx/interface-license.txt.
 - [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) · CC0 · impactSoft_heavy_000, impactSoft_medium_000. Лицензия в sfx/impact-license.txt.
 - Звуки кикбоксинга в sfx/boxing. Удары, блок и падение смешаны из impactPunch_medium_000–002, impactPunch_heavy_000–003, impactSoft_medium_001–002 и impactSoft_heavy_001 того же набора Kenney (CC0) с синтезом. Гонг, свист удара, зал и музыка выхода созданы в tools/boxing_sounds.py.
+- Звуки «Блоков» в sfx/blocks полностью синтезированы в tools/arcade_sounds.py.
 - Музыка из Characters поставлялась с исходной игрой. Сведения об авторах и условиях публичного распространения не приложены.
 - Звук двигателя в гонке синтезируется в браузере через Web Audio в effects.js.
 

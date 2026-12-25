@@ -47,12 +47,15 @@ import shield from 'lucide-static/icons/shield.svg?raw';
 import wind from 'lucide-static/icons/wind.svg?raw';
 import gauge from 'lucide-static/icons/gauge.svg?raw';
 import cameraIcon from 'lucide-static/icons/camera.svg?raw';
+import blocksIcon from 'lucide-static/icons/blocks.svg?raw';
+import crown from 'lucide-static/icons/crown.svg?raw';
 import './football/style.css';
 import './boxing/style.css';
 import './formula/style.css';
+import './blocks/style.css';
 const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back,
   football:footballIcon,goal,'rotate-phone':phone,gauge,camera:cameraIcon,
-  'boxing-glove':gloveIcon,footprints:kick,shield,wind};
+  'boxing-glove':gloveIcon,footprints:kick,shield,wind,blocks:blocksIcon,crown};
 for (const node of document.querySelectorAll('[data-icon]')) {
   node.innerHTML = icons[node.dataset.icon];
   node.firstElementChild.setAttribute('aria-hidden','true');
@@ -222,7 +225,17 @@ const CHARACTER_ORDER = ['muhammad', 'aklima', 'anisa', 'osman', 'arslan_abdulla
 
 // ---------- Глобальное состояние ----------
 let scene, camera, renderer, clock;
-let player, pose, football, boxing, formula;
+let player, pose;
+
+// Every mode loads its own code on first use and then shares the renderer.
+const MODES = {
+  football:{name:'футбол',wait:'Готовим стадион…',load:()=>import('./football/app.js').then(m=>m.setupFootball)},
+  boxing:{name:'кикбоксинг',wait:'Готовим ринг…',load:()=>import('./boxing/app.js').then(m=>m.setupBoxing)},
+  formula:{name:'гонку',wait:'Готовим болиды…',load:()=>import('./formula/app.js').then(m=>m.setupFormula)},
+  blocks:{name:'блоки',wait:'Раскладываем фигуры…',load:()=>import('./blocks/app.js').then(m=>m.setupBlocks)},
+};
+const modes = {};
+const pauseModes = () => Object.values(modes).forEach(mode=>mode.pause());
 let elapsed = 0, landing = 0, duck = 0, laneVelocity = 0, accumulator = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tip = document.getElementById('tip');
@@ -312,7 +325,7 @@ async function init() {
   document.addEventListener('keydown',unlock);
   document.addEventListener('click',e=>{if(e.target.closest('button')) sound('click');});
   resetInput=bindControls(renderer.domElement,()=>gameState==='playing',perform);
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame();football?.pause();boxing?.pause();formula?.pause()});
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseGame();pauseModes()});
   setupUI();
   setupSettings();
   setupPause();
@@ -903,72 +916,30 @@ function setupUI() {
   document.getElementById('btn-start').onclick=openModes;
   document.getElementById('mode-back').onclick=backToMenu;
   document.getElementById('mode-runner').onclick=openCharacterSelect;
-  document.getElementById('mode-formula').onclick=async()=>{
-    const message=document.getElementById('mode-message');
-    const trigger=document.getElementById('mode-formula');
-    trigger.disabled=true;
-    message.textContent='Готовим болиды…';
-    try{
-      if(!formula){
-        const {setupFormula}=await import('./formula/app.js');
-        formula=await setupFormula(renderer,openModes,audio,save);
-      }
-      message.textContent='';
-      if(gameState!=='modes')return;
-      document.getElementById('mode-screen').classList.add('hidden');
-      document.getElementById('btn-settings').classList.add('hidden');
-      gameState='formula';
-      formula.open();
-    }catch(error){
-      console.error(error);
-      message.textContent='Не удалось загрузить гонку. Попробуй ещё раз.';
-    }finally{trigger.disabled=false;}
-  };
-  document.getElementById('mode-football').onclick=async()=>{
-    const message=document.getElementById('mode-message');
-    const trigger=document.getElementById('mode-football');
-    trigger.disabled=true;
-    message.textContent='Готовим стадион…';
-    try{
-      if(!football){
-        const {setupFootball}=await import('./football/app.js');
-        football=await setupFootball(renderer,openModes,audio);
-      }
-      message.textContent='';
-      if(gameState!=='modes')return;
-      document.getElementById('mode-screen').classList.add('hidden');
-      document.getElementById('btn-settings').classList.add('hidden');
-      gameState='football';
-      football.open();
-    }catch(error){
-      console.error(error);
-      message.textContent='Не удалось загрузить футбол. Попробуй ещё раз.';
-    }finally{trigger.disabled=false;}
-  };
-  document.getElementById('mode-boxing').onclick=async()=>{
-    const message=document.getElementById('mode-message');
-    const trigger=document.getElementById('mode-boxing');
-    trigger.disabled=true;
-    message.textContent='Готовим ринг…';
-    try{
-      if(!boxing){
-        const {setupBoxing}=await import('./boxing/app.js');
-        boxing=await setupBoxing(renderer,openModes,audio,save);
-      }
-      message.textContent='';
-      if(gameState!=='modes')return;
-      document.getElementById('mode-screen').classList.add('hidden');
-      document.getElementById('btn-settings').classList.add('hidden');
-      gameState='boxing';
-      boxing.open();
-    }catch(error){
-      console.error(error);
-      message.textContent='Не удалось загрузить кикбоксинг. Попробуй ещё раз.';
-    }finally{trigger.disabled=false;}
-  };
+  for(const id of Object.keys(MODES))document.getElementById('mode-'+id).onclick=()=>openMode(id);
   document.getElementById('btn-restart').addEventListener('click', restartGame);
   document.getElementById('btn-character-back').addEventListener('click', openModes);
   document.getElementById('btn-go-menu').addEventListener('click', backToMenu);
+}
+
+async function openMode(id){
+  const message=document.getElementById('mode-message');
+  const trigger=document.getElementById('mode-'+id);
+  const {wait,name,load}=MODES[id];
+  trigger.disabled=true;
+  message.textContent=wait;
+  try{
+    if(!modes[id])modes[id]=await (await load())(renderer,openModes,audio,save);
+    message.textContent='';
+    if(gameState!=='modes')return;
+    document.getElementById('mode-screen').classList.add('hidden');
+    document.getElementById('btn-settings').classList.add('hidden');
+    gameState=id;
+    modes[id].open();
+  }catch(error){
+    console.error(error);
+    message.textContent='Не удалось загрузить '+name+'. Попробуй ещё раз.';
+  }finally{trigger.disabled=false;}
 }
 
 function openModes(){
@@ -1087,9 +1058,7 @@ function backToMenu() {
 function setupVisibility() {
   const onHide = () => {
     audio.pauseBg();
-    football?.pause();
-    boxing?.pause();
-    formula?.pause();
+    pauseModes();
     if (gameState === 'playing') pauseGame();
   };
   document.addEventListener('visibilitychange', () => {
@@ -1386,8 +1355,8 @@ function onResize() {
 function animate() {
   requestAnimationFrame(animate);
   const delta=clock.getDelta();
-  if(gameState==='football'||gameState==='boxing'||gameState==='formula'){
-    if(!document.hidden)(gameState==='boxing'?boxing:gameState==='formula'?formula:football).frame(delta,reduceMotion.matches);
+  if(MODES[gameState]){
+    if(!document.hidden)modes[gameState].frame(delta,reduceMotion.matches);
     return;
   }
   const dt = Math.min(delta, .1);

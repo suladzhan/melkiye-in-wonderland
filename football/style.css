@@ -8,14 +8,14 @@
  content:'';position:absolute;inset:0;pointer-events:none;
  background:repeating-linear-gradient(120deg,#ffffff06 0 6vw,transparent 6vw 13vw)
 }
-#mode-screen{padding:10vh 4vw;gap:5vh}
+#mode-screen{padding:max(12px,3dvh) 4vw;gap:clamp(10px,3.4dvh,40px)}
 #mode-screen h2,.fb-page h2,.fb-page h3,#fb-rotate h2{position:relative;text-shadow:0 .095em #163778;line-height:1.06}
-#mode-screen h2{font-size:clamp(30px,min(6vw,8vh),70px)}
+#mode-screen h2{font-size:clamp(24px,min(6vw,8vh),62px)}
 #mode-back,.fb-back,#fb-pause{left:max(var(--edge),env(safe-area-inset-left));right:auto;color:var(--ink)}
-.mode-choices{display:flex;gap:min(2vw,30px)}
+.mode-choices{--card:min(21.5vw,36dvh,310px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2.9dvh,28px) clamp(10px,2vw,28px);max-width:calc(var(--card)*4 + 3*clamp(10px,2vw,28px) + 2px)}
 .mode-choices button{
  position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
- width:min(21.5vw,56dvh,350px);aspect-ratio:1/1.01;border:5px solid white;
+ width:var(--card);aspect-ratio:1/1.01;border:clamp(3px,.45vw,5px) solid white;container-type:inline-size;
  border-radius:10%;padding:0 0 5%;box-shadow:0 8px #12347b,0 17px 27px #10227450;
  background:linear-gradient(150deg,#ffcf46,#ff9737);isolation:isolate;overflow:hidden
 }
@@ -29,14 +29,12 @@
 .mode-choices span{
  position:absolute;bottom:5%;display:flex;align-items:center;justify-content:center;
  gap:.4em;width:88%;height:20%;background:#fff;color:#183768;
- font-size:min(2.05vw,4.8dvh,30px);border-radius:99px;box-shadow:0 5px #18376842
+ font-size:9.7cqw;border-radius:99px;box-shadow:0 .16em #18376842
 }
 #mode-message{position:absolute;bottom:3%;font-size:16px}
 @media(orientation:portrait){
- .mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:2.4dvh 3vw}
- .mode-choices button{width:min(44vw,32dvh);border-width:4px}
- .mode-choices span{font-size:min(4.16vw,3dvh)}
- #mode-screen{gap:3.4vh;padding:8vh 0 3vh}
+ .mode-choices{--card:min(44vw,20.6dvh);max-width:calc(var(--card)*2 + 6vw + 2px);gap:clamp(9px,1.7dvh,20px) min(3vw,28px)}
+ #mode-screen{gap:clamp(8px,1.8dvh,24px);padding:max(14px,2.2dvh) 0 max(10px,1.6dvh)}
 }
 #football,.fb-page,#match-ui,#fb-touch,#fb-rotate{position:fixed;inset:0}
 #football{z-index:7;color:white}
