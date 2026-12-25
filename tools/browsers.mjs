@@ -75,6 +75,21 @@ await Promise.all([chromium,firefox,webkit].filter(e=>!only||e.name()===only).ma
   await p.screenshot({path:'checks/'+engine.name()+'-paintball.jpg',quality:90})
   await p.keyboard.press('Escape')
   await p.click('#pb-leave')
+  await p.click('#mode-cafe')
+  await p.click('#cf-kitchens-list button:nth-child(4)')
+  assert.equal(await p.locator('#cf-kids button').count(),7)
+  await p.click('#cf-kids button:nth-child(4)')
+  await p.click('#cf-next')
+  await p.click('#cf-cook')
+  // Follow the hand until the first guest is fed.
+  for(const end=Date.now()+45000;Date.now()<end&&await p.innerText('#cf-left span')==='0 / 5';await p.waitForTimeout(150)){
+    const at=await p.evaluate(()=>{const n=document.querySelector('#cf-hint'),m=n.style.transform.match(/([-\d.]+)px, ?([-\d.]+)px/);return n.classList.contains('hidden')||!m?null:[+m[1],+m[2]]})
+    if(at)await p.mouse.click(...at)
+  }
+  assert.equal(await p.innerText('#cf-left span'),'1 / 5')
+  await p.screenshot({path:'checks/'+engine.name()+'-cafe.jpg',quality:90})
+  await p.keyboard.press('Escape')
+  await p.click('#cf-leave')
   await p.click('#mode-blocks')
   await p.waitForSelector('#blocks:not(.hidden)')
   await p.keyboard.press('Digit1')

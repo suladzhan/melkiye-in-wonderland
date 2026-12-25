@@ -44,6 +44,11 @@ public/sfx/blocks/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/ar
 assets/paintball/*,,Project,Project models,Blender and Meshopt,tools/paintball.py and tools/paintballers.py
 assets/paintball-cover.webp,,Project,Project artwork,Rendered by the game,tools/paintball_art.mjs
 public/sfx/paintball/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/arcade_sounds.py
+assets/cafe/*.glb,,Project,Project models,Blender and Meshopt,"tools/cafe.py, tools/cafe_food.py, tools/cafe_rooms.py and tools/cafe_people.py"
+assets/cafe/*.webp,,Project,Project artwork,Rendered by the game,tools/cafe_art.mjs
+assets/cafe-cover.webp,,Project,Project artwork,Rendered by the game,tools/cafe_art.mjs
+public/sfx/cafe/*.wav,,Project,Project sounds,Synthesised 24 kHz mono,tools/arcade_sounds.py
+cafe/audio.js,,Project,Project music,Five original tunes played with synthesised strings,Web Audio
 football/stadium.js,,Project,Project artwork,Procedural pitch and stands,Three.js
 assets/hazards.*,,Project,Project models,Blender and Meshopt,tools/hazards.py
 assets/worlds.*,,Project,Project models,Blender and Meshopt,tools/worlds.py

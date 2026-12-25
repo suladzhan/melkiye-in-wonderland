@@ -24,3 +24,5 @@ __pycache__/
 # Uncompressed exports are rebuilt from the .blend sources.
 assets/paintball/*.glb
 !assets/paintball/*.web.glb
+assets/cafe/*.glb
+!assets/cafe/*.web.glb

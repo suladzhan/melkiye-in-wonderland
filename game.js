@@ -54,15 +54,19 @@ import bigUp from 'lucide-static/icons/arrow-big-up.svg?raw';
 import bigDown from 'lucide-static/icons/arrow-big-down.svg?raw';
 import switchCamera from 'lucide-static/icons/switch-camera.svg?raw';
 import fastForward from 'lucide-static/icons/fast-forward.svg?raw';
+import chefHat from 'lucide-static/icons/chef-hat.svg?raw';
+import handIcon from 'lucide-static/icons/pointer.svg?raw';
 import './football/style.css';
 import './boxing/style.css';
 import './formula/style.css';
 import './blocks/style.css';
 import './paintball/style.css';
+import './cafe/style.css';
 const icons = {play,pause,trophy,flag,settings,'rotate-ccw':restart,'arrow-left':back,
   football:footballIcon,goal,'rotate-phone':phone,gauge,camera:cameraIcon,
   'boxing-glove':gloveIcon,footprints:kick,shield,wind,blocks:blocksIcon,crown,
-  'spray-can':sprayIcon,'arrow-big-up':bigUp,'arrow-big-down':bigDown,'switch-camera':switchCamera,'fast-forward':fastForward};
+  'spray-can':sprayIcon,'arrow-big-up':bigUp,'arrow-big-down':bigDown,'switch-camera':switchCamera,'fast-forward':fastForward,
+  'chef-hat':chefHat,pointer:handIcon};
 for (const node of document.querySelectorAll('[data-icon]')) {
   node.innerHTML = icons[node.dataset.icon];
   node.firstElementChild.setAttribute('aria-hidden','true');
@@ -240,6 +244,7 @@ const MODES = {
   boxing:{name:'кикбоксинг',wait:'Готовим ринг…',load:()=>import('./boxing/app.js').then(m=>m.setupBoxing)},
   formula:{name:'гонку',wait:'Готовим болиды…',load:()=>import('./formula/app.js').then(m=>m.setupFormula)},
   paintball:{name:'пейнтбол',wait:'Готовим краску…',load:()=>import('./paintball/app.js').then(m=>m.setupPaintball)},
+  cafe:{name:'кафе',wait:'Накрываем столы…',load:()=>import('./cafe/app.js').then(m=>m.setupCafe)},
   blocks:{name:'блоки',wait:'Раскладываем фигуры…',load:()=>import('./blocks/app.js').then(m=>m.setupBlocks)},
 };
 const modes = {};

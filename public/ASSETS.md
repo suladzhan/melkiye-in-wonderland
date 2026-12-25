@@ -19,6 +19,7 @@
 | Бойцы, соперники, судья, ринг и зал | Созданы для игры в tools/boxers.py, tools/arena.py и boxing/ring.js | Модели проекта. Соперники верхних уровней — мультяшные образы, не портреты. Они не связаны со спортсменами и не одобрены ими |
 | Блоки, поле и обложка головоломки | Рисуются в blocks/view.js, обложка создана в tools/blocks_cover.py | Материалы проекта |
 | Пейнтбол: пять полей, форма, маски и маркеры | Созданы для игры в tools/paintball.py и tools/paintballers.py, обложка и картинки полей — в tools/paintball_art.mjs | Модели проекта |
+| Кафе: пять залов, продукты, блюда, плиты, повар и гости | Созданы для игры в tools/cafe.py, tools/cafe_food.py, tools/cafe_rooms.py и tools/cafe_people.py, обложка и картинки кухонь — в tools/cafe_art.mjs | Модели проекта. Гости вымышленные |
 | Лица героев, костюмы и транспорт | Геометрия и цвета вершин по семейным референсам | Исходные изображения и фототекстуры лиц в текущие модели не встроены |
 | Дороги и придорожные объекты | Исходная игра Сулеймана Джанхуватова с доработками | Материалы проекта |
 | Пять собираемых предметов и их значки | Построены в Three.js в collectibles.js | Материалы проекта |
@@ -30,7 +31,7 @@
 - [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) · CC0 · click_002, pluck_001, drop_002, select_004. Лицензия в sfx/interface-license.txt.
 - [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) · CC0 · impactSoft_heavy_000, impactSoft_medium_000. Лицензия в sfx/impact-license.txt.
 - Звуки кикбоксинга в sfx/boxing. Удары, блок и падение смешаны из impactPunch_medium_000–002, impactPunch_heavy_000–003, impactSoft_medium_001–002 и impactSoft_heavy_001 того же набора Kenney (CC0) с синтезом. Гонг, свист удара, зал и музыка выхода созданы в tools/boxing_sounds.py.
-- Звуки «Блоков» и пейнтбола в sfx/blocks и sfx/paintball полностью синтезированы в tools/arcade_sounds.py.
+- Звуки «Блоков», пейнтбола и кафе в sfx/blocks, sfx/paintball и sfx/cafe полностью синтезированы в tools/arcade_sounds.py. Пять мелодий кафе написаны для игры в cafe/audio.js.
 - Музыка из Characters поставлялась с исходной игрой. Сведения об авторах и условиях публичного распространения не приложены.
 - Звук двигателя в гонке синтезируется в браузере через Web Audio в effects.js.
 

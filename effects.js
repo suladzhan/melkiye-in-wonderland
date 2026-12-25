@@ -74,7 +74,8 @@ export function enableEffects(level) {
   }
   if(ctx.state==='suspended') ctx.resume().catch(()=>{})
 }
-export function sound(id,rate=1,volume,pan=0) {
+/** wait: seconds until the start, so that music can be written ahead of time. */
+export function sound(id,rate=1,volume,pan=0,wait=0) {
   if(!buffers.has(id)) return
   const src=ctx.createBufferSource()
   src.buffer=buffers.get(id)
@@ -86,5 +87,7 @@ export function sound(id,rate=1,volume,pan=0) {
     side.pan.value=pan
     src.connect(gain).connect(side).connect(mixer)
   }else src.connect(gain).connect(mixer)
-  src.start()
+  src.start(wait?ctx.currentTime+wait:0)
 }
+/** True when this sound can be heard at once. */
+export const ready=id=>buffers.has(id)&&ctx.state==='running'

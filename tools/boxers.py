@@ -402,7 +402,7 @@ def rival(i,o):
         chinonly=gauss(x/.24,(z+.84)/.2) if p.beard<0 else 0
         lip=gauss(x/.29,(z+.455)/.042)*p.tache
         return max((jaw*p.beard if p.beard>0 else -p.beard*chinonly)*clear,lip)
-    rows,cols=66,88
+    rows,cols=getattr(p,'fine',(66,88))
     angles=[pi*u*(.56+.44*u*u) for u in (2*k/cols-1 for k in range(cols))]
     points=[];paints=[]
     cropped=p.style in ('buzz','fade','mohawk','horseshoe')
@@ -432,20 +432,32 @@ def rival(i,o):
         face.oval(tone(p.skin,.92),(s*.985,-.03,-.13),(.105*q,.11*q,.215*q),16,12,s*.15)
         face.oval(mix(p.skin,'8c3a2e',.5),(s*1.03,.045,-.13),(.05*q,.032,.125*q),12,8,s*.15)
         face.sweep(tone(p.skin,.5),[(*pt(s*x,z,.004),r) for x,z,r in [(.075,-.345,.003),(.115,-.338,.0085),(.155,-.332,.003)]],n=6)
-        arch=[(.1,.142,.012),(.24,.178,.036),(.44,.214,.039),(.6,.198,.027),(.72,.142,.003)]
-        arch=[(x,z+p.angry*(x-.42),r*p.thick) for x,z,r in arch]
-        for l in range(3):
-            face.sweep(mix(p.hair,p.skin,.06+.05*l),[(*pt(s*x,z+(l-1)*r*.5,.014),r*.42) for x,z,r in arch],n=6)
         look(base,i,s,pt,p)
-    def seam(u):return -.565+p.smile*u*u*3+.006*cos(u*6)
-    def lips(j,k):
-        u=k/20-1
-        f=(1-u*u)**.7
-        z=seam(u)+[-.092*f,-.05*f,-.012*f,0,.012*f,(.05-.014*gauss(u/.15))*f,(.066-.016*gauss(u/.15))*f][j]
-        return pt(u*p.mouth,z,.006+[0,.036,.022,.006,.02,.024,0][j]*f)
-    face.grid(7,41,lips,lambda j,k:mix(tone(p.lip,[.95,1.06,.72,.3,.62,.88,.95][j]),p.skin,.5 if j in (0,6) else .1),loop=False)
+    def features(m,angry,smile,part=0):
+        """Brows and lips. part opens the mouth."""
+        for s in sides:
+            arch=[(.1,.142,.012),(.24,.178,.036),(.44,.214,.039),(.6,.198,.027),(.72,.142,.003)]
+            arch=[(x,z+angry*(x-.42),r*p.thick) for x,z,r in arch]
+            for l in range(3):
+                m.sweep(mix(p.hair,p.skin,.06+.05*l),[(*pt(s*x,z+(l-1)*r*.5,.014),r*.42) for x,z,r in arch],n=6)
+        def seam(u):return -.565+smile*u*u*3+.006*cos(u*6)
+        def lips(j,k):
+            u=k/20-1
+            f=(1-u*u)**.7
+            z=seam(u)+[-.092*f,-.05*f,-.012*f,0,.012*f,(.05-.014*gauss(u/.15))*f,(.066-.016*gauss(u/.15))*f][j]-part*f*[1,1,1,.5,0,0,0][j]
+            return pt(u*p.mouth,z,.006+[0,.036,.022,.006,.02,.024,0][j]*f)
+        m.grid(7,41,lips,lambda j,k:mix(tone(p.lip,[.95,1.06,.72,.3,.62,.88,.95][j]),p.skin,.5 if j in (0,6) else .1),loop=False)
+    mood=getattr(p,'mood',None)
+    if mood:
+        # Brows and lips move on their own surface: one shape for every mood.
+        m=Surface(base,'Mood'+str(i));features(m,p.angry,p.smile);obj=m.finish_mesh()
+        obj.shape_key_add(name='Basis')
+        for name,(angry,smile,part) in mood.items():
+            q=Surface(None,'x');features(q,angry,smile,part);key=obj.shape_key_add(name=name);key.value=0
+            for src,v in zip(q.verts,key.data):v.co=src
+    else:features(face,p.angry,p.smile)
     face.finish_mesh()
-    cut(base,i,p,half)
+    getattr(p,'barber',cut)(base,i,p,half)
     return root
 
 def look(base,i,s,pt,p):

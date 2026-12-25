@@ -39,6 +39,7 @@
    <button id="mode-boxing"><img src="./assets/boxing.png" alt=""><span><i data-icon="boxing-glove"></i>Кикбоксинг</span></button>
    <button id="mode-formula"><img src="./assets/formula-cover.webp" alt=""><span><i data-icon="gauge"></i>Formula 1</span></button>
    <button id="mode-paintball"><img src="./assets/paintball-cover.webp" alt=""><span><i data-icon="spray-can"></i>Пейнтбол</span></button>
+   <button id="mode-cafe"><img src="./assets/cafe-cover.webp" alt=""><span><i data-icon="chef-hat"></i>Кафе</span></button>
    <button id="mode-blocks"><img src="./assets/blocks-cover.webp" alt=""><span><i data-icon="blocks"></i>Блоки</span></button>
  </div>
  <p id="mode-message" role="status"></p>
@@ -118,6 +119,68 @@
  <section id="pb-rotate" class="hidden">
   <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
   <p>Для пейнтбола нужен горизонтальный экран</p>
+  <button class="btn secondary">Назад</button>
+ </section>
+</section>
+<section id="cafe" class="hidden" aria-label="Кафе">
+ <section id="cf-kitchens" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору режима"><i data-icon="arrow-left"></i></button>
+  <h3>Выбери кухню</h3>
+  <div id="cf-kitchens-list"></div>
+  <p role="status"></p>
+ </section>
+ <section id="cf-squad" class="fb-page hidden">
+  <button class="circle fb-back" aria-label="К выбору кухни"><i data-icon="arrow-left"></i></button>
+  <div class="fb-preview">
+   <canvas width="480" height="660" aria-label="Повар. Потяни, чтобы повернуть"></canvas>
+   <button id="cf-turn" class="bx-turn"><i data-icon="rotate-ccw"></i>Повернуть</button>
+  </div>
+  <div class="fb-lineup">
+   <h3></h3>
+   <div id="cf-kids"></div>
+   <button id="cf-next" class="btn bx-go"><i data-icon="chef-hat"></i>Открыть кафе</button>
+  </div>
+ </section>
+ <section id="cf-game" class="hidden">
+  <div id="cf-play">
+   <div id="cf-touch" aria-label="Кухня. Нажимай на продукты, плиту и тарелки"></div>
+   <div id="cf-bubbles"></div>
+   <div id="cf-floats"></div>
+   <div id="cf-hud">
+    <div id="cf-hearts" aria-label="Сердечки"></div>
+    <div id="cf-coins" aria-label="Монеты"><i></i><b>0</b></div>
+   </div>
+   <div id="cf-today"><b id="cf-date"></b><div id="cf-left"><i></i><span></span></div></div>
+   <button id="cf-pause" class="circle" aria-label="Пауза"><i data-icon="pause"></i></button>
+   <div id="cf-tip" class="hidden" role="status"></div>
+   <div id="cf-hint" class="hidden"><i data-icon="pointer"></i></div>
+   <div id="cf-notice" class="hidden" role="status"><strong></strong><span></span></div>
+  </div>
+  <div id="cf-loading" class="hidden"><strong></strong><span>Накрываем столы…</span></div>
+  <section id="cf-day" class="cf-card hidden"><div><h2></h2><p></p><ul id="cf-news"></ul><button id="cf-cook" class="btn"><i data-icon="chef-hat"></i>Готовим!</button></div></section>
+  <section id="cf-evening" class="cf-card hidden"><div>
+   <h2></h2><p></p><p id="cf-heal">Сердечко вернулось: весь день без обид</p>
+   <div id="cf-shop"><h3>Что купим для кафе?<span id="cf-wallet"><i></i><b></b></span></h3><div id="cf-offers"></div></div>
+   <button id="cf-tomorrow" class="btn"><i data-icon="play"></i>Дальше</button>
+  </div></section>
+  <section id="cf-result" class="cf-card hidden"><div>
+   <h2></h2><p></p><div id="cf-score"></div><p id="cf-best"></p>
+   <div class="row"><button id="cf-other" class="plain">Другая кухня</button><button id="cf-again" class="btn"><i data-icon="rotate-ccw"></i>Ещё раз</button><button id="cf-exit" class="plain">В меню</button></div>
+  </div></section>
+  <section id="cf-dialog" class="overlay hidden">
+   <div class="panel">
+    <h2>Пауза</h2><p></p>
+    <button class="btn" id="cf-resume"><i data-icon="play"></i>Продолжить</button>
+    <button class="btn secondary" id="cf-restart"><i data-icon="rotate-ccw"></i>Заново</button>
+    <button class="plain" id="cf-sound"></button>
+    <button class="plain" id="cf-change">Другая кухня</button>
+    <button class="plain" id="cf-leave">В меню</button>
+   </div>
+  </section>
+ </section>
+ <section id="cf-rotate" class="hidden">
+  <i data-icon="rotate-phone"></i><h2>Поверни телефон</h2>
+  <p>Для кафе нужен горизонтальный экран</p>
   <button class="btn secondary">Назад</button>
  </section>
 </section>

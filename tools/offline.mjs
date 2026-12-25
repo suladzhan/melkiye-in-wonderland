@@ -69,6 +69,15 @@ try{
    if(n<5){await p.tap('#pb-change');await p.waitForSelector('#pb-maps:not(.hidden)')}
  }
  await p.tap('#pb-leave')
+ await p.tap('#mode-cafe')
+ for(const n of [1,2,3,4,5]){
+   await p.tap(`#cf-kitchens-list button:nth-child(${n})`)
+   await p.tap('#cf-next')
+   await p.tap('#cf-cook')
+   await p.tap('#cf-pause')
+   if(n<5){await p.tap('#cf-change');await p.waitForSelector('#cf-kitchens:not(.hidden)')}
+ }
+ await p.tap('#cf-leave')
  await p.setViewportSize({width:390,height:844})
  await p.tap('#mode-blocks')
  await p.waitForSelector('#blocks:not(.hidden)')
@@ -94,7 +103,7 @@ try{
  assert.equal(await p.locator('#pause-panel .collect-icon').getAttribute('src'),heart)
  assert.equal(await p.innerText('#pause-count'),'5')
  assert.deepEqual(failed,[])
- console.log('Manifest, icons, offline football, kickboxing, Formula 1, blocks, paintball on five fields, runner and five pickups passed')
+ console.log('Manifest, icons, offline football, kickboxing, Formula 1, blocks, paintball on five fields, five kitchens, runner and five pickups passed')
 }finally{
  await browser.close()
  server.httpServer.close()

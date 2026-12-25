@@ -62,6 +62,8 @@ async function phone(){
   await touch('touchStart',[[sx,sy,1]]);await touch('touchMove',[[sx,sy-45,1]])
   await touch('touchStart',[[sx,sy-45,1],[fx,fy,2]])
   await page.waitForTimeout(700)
+  // A busy computer needs longer for the same three shots.
+  await page.waitForFunction(()=>window.testPaint.m.players[0].stats.shots>=3)
   await touch('touchMove',[[sx,sy-45,1],[fx-70,fy,2]])
   await page.waitForTimeout(250)
   const run=await page.hero()

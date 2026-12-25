@@ -89,7 +89,47 @@ def paintball():
     save('paintball','victory',mix(2.3,*[(a,bell(note(n),1.2,3.2),g) for a,n,g in
         ((0,67,.7),(.14,72,.7),(.28,76,.7),(.42,79,.9),(.7,76,.6),(.84,79,.8),(1.0,84,1),(1.0,79,.6),(1.0,72,.6))]),.85,.3)
 
-sets={'blocks':blocks,'paintball':paintball}
+def string(f,sec,damp=.996,bright=.5,pick=.13,body=(180,900)):
+    """Karplus-Strong string: a burst of noise runs round a loop that softens it."""
+    n=int(RATE/f);x=rng.uniform(-1,1,n);x=bright*x+(1-bright)*np.convolve(np.r_[x[-2:],x],np.ones(3)/3,'valid')
+    k=max(1,int(n*pick));x=x-np.roll(x,k)*.8
+    y=np.zeros(int(sec*RATE));y[:n]=x
+    for i in range(n,len(y),n):
+        a=y[i-n:i];b=np.r_[y[i-n-1] if i>n else 0,a[:-1]];c=damp*.5*(a+b);y[i:i+n]=c[:len(y)-i]
+    y=y-y.mean();return unit(unit(y)+.35*unit(band(y,*body)))*np.minimum(1,t(sec)/.0015)
+def cafe():
+    crackle=lambda sec,n,lo,hi:mix(sec,*[(rng.random()**1.3*sec*.8,puff(.02+.02*rng.random(),lo,hi,150),.3+.7*rng.random()) for _ in range(n)])
+    save('cafe','sizzle',mix(1.1,(0,puff(1.05,2600,9000,3.2),.8),(0,crackle(1.05,60,2500,9000),.8),(0,puff(.08,300,1800,50),.7)),.55,.2)
+    save('cafe','splash',mix(.7,(0,puff(.3,500,3200,13),1),*[(.08+.07*i,glide(.09,340+90*i,760+110*i,34,26),.4) for i in range(6)]),.6)
+    save('cafe','oven',mix(.6,(0,puff(.5,120,900,7),1),(.02,crackle(.5,22,900,4200),.5)),.6)
+    save('cafe','ding',mix(1.1,(0,bell(note(88),1.0,4.2),.9),(.12,bell(note(93),.95,4.2),.7)),.6,.2)
+    save('cafe','burn',mix(.9,(0,puff(.8,700,4600,5),.8),(0,crackle(.8,40,900,5200),.8),(.05,glide(.5,250,130,6,7),.5)),.6)
+    save('cafe','place',mix(.18,(0,glide(.16,300,170,30),.9),(0,mallet(622,.15,30,.5),.55),(0,puff(.03,1500,6000,120),.3)),.6)
+    save('cafe','top',mix(.16,(0,glide(.14,430,260,34),1),(0,puff(.05,900,4200,70),.45)),.55)
+    save('cafe','pour',mix(.62,(0,puff(.55,900,5200,5),.35),*[(.04*i,glide(.08,420+42*i,700+52*i,40,30),.5) for i in range(12)]),.5)
+    save('cafe','serve',mix(.5,(0,puff(.2,600,4200,16),.35),(.02,mallet(note(79),.4,11,.35),.8),(.09,mallet(note(83),.4,11,.35),.8)),.6)
+    save('cafe','door',mix(1.0,*[(d,bell(note(n),.8,5.5),g) for d,n,g in ((0,95,.5),(.07,91,.45),(.15,96,.4),(.24,91,.25))]),.35,.2)
+    save('cafe','order',mix(.26,(0,glide(.1,520,820,30,30),.8),(.1,glide(.12,700,1040,28,30),.8)),.45)
+    chink=lambda f,sec=.3:sum(np.sin(2*np.pi*f*k*t(sec))*np.exp(-t(sec)*d)*g for k,d,g in ((1,14,1),(1.52,18,.7),(2.41,24,.5),(3.7,34,.3)))
+    save('cafe','pay',mix(.75,*[(d,chink(f),g) for d,f,g in ((0,2350,.8),(.06,2790,.8),(.13,2090,.6),(.19,3130,.7),(.28,2480,.4))],(.02,bell(note(84),.6,6),.35),(.1,bell(note(88),.6,6),.35)),.55)
+    save('cafe','coins',mix(.6,*[(.05*i,chink(2200+170*(i*5%7),.22),.5+.06*i) for i in range(8)]),.5)
+    save('cafe','angry',mix(.8,(0,glide(.3,300,190,9,9),1),(.24,glide(.45,230,120,7,7),1),(0,puff(.25,200,1200,12),.25)),.65)
+    save('cafe','trash',mix(.4,(0,puff(.3,250,1900,13),1),(.03,glide(.16,240,110,22),.7)),.5)
+    save('cafe','no',mix(.2,(0,glide(.08,270,240,30),1),(.09,glide(.1,230,200,30),1)),.4)
+    save('cafe','lid',mix(1.2,*[(i*.09,bell(note(n),1,4),.7) for i,n in enumerate((79,84,88,91))],(0,puff(.25,2500,8000,14),.25)),.6,.2)
+    save('cafe','buy',mix(.9,(0,chink(2350),.6),(.07,chink(2790),.6),*[(.12+i*.08,mallet(note(n),.6,7,.4),.7) for i,n in enumerate((72,76,79,84))]),.65)
+    save('cafe','day',mix(1.5,*[(d,bell(note(n),1.1,3.8),g) for d,n,g in ((0,72,.7),(.13,76,.7),(.26,79,.8),(.39,84,.8))]),.65,.2)
+    save('cafe','evening',mix(1.9,*[(d,mallet(note(n),1.1,3.6,.35),g) for d,n,g in ((0,79,.8),(.18,76,.7),(.36,72,.8),(.56,76,.7),(.76,84,.9),(.76,72,.6))]),.75,.25)
+    save('cafe','over',mix(1.8,*[(d,mallet(note(n),1,3.6,.25),.9) for d,n in ((0,72),(.22,69),(.44,65),(.72,60))]),.7,.25)
+    save('cafe','record',mix(2.3,*[(d,bell(note(n),1.2,3.2),g) for d,n,g in ((0,72,.7),(.12,76,.7),(.24,79,.8),(.36,84,.9),(.62,83,.7),(.78,86,.8),(.95,88,1),(.95,84,.6),(.95,79,.5))]),.8,.3)
+    # One plucked string for the music of every kitchen, tuned to the A below middle C.
+    for name,f,sec,damp,bright,pick,body in (('koto',220,1.6,.9975,.75,.08,(500,2400)),('mandolin',220,.9,.991,.85,.12,(700,3000)),('balalaika',220,.8,.988,.7,.2,(400,1900)),
+            ('oud',220,1.1,.993,.38,.22,(160,800)),('guitar',220,1.3,.995,.55,.16,(200,1500))):
+        save('cafe',name,string(f,sec,damp,bright,pick,body),.8,.25)
+    save('cafe','tick',mix(.09,(0,puff(.08,3500,9500,70),1)),.5)
+    save('cafe','thump',mix(.24,(0,glide(.22,150,72,17),1),(0,puff(.04,300,1500,90),.25)),.7)
+
+sets={'blocks':blocks,'paintball':paintball,'cafe':cafe}
 for name in sys.argv[1:] or sets:
     sets[name]()
     files=list((home/name).glob('*.wav'))

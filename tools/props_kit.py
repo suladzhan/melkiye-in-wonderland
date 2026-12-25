@@ -100,7 +100,7 @@ def crown(m,center,r,green,seed=0):
         c=(center[0]+cos(a)*r*q,center[1]+sin(a)*r*q,center[2]+(.4*r if k==0 else g.uniform(-.25,.2)*r))
         stone(m,tone(green,.86+g.random()*.3),c,(r*.72,)*2+(r*.62,),seed*9+k,n=12,rows=8,rough=.2)
 
-def bake(root,ground=True,radius=.9,power=.62,samples=20):
+def bake(root,ground=True,radius=.9,power=.62,samples=20,skip=()):
     """Vertex occlusion for one prop standing on the ground."""
     from mathutils.bvhtree import BVHTree
     import numpy as np
@@ -116,7 +116,10 @@ def bake(root,ground=True,radius=.9,power=.62,samples=20):
     tree=BVHTree.FromPolygons(pts,polys)
     dirs=[Vector((sqrt(1-z*z)*cos(a),sqrt(1-z*z)*sin(a),z)) for j in range(samples) for z,a in [((j+.5)*2/samples-1,j*2.399963)]]
     for o in objs:
+        if o.name.endswith(tuple(skip) or '?'):continue  # surfaces that shine by themselves
         w=o.matrix_world;nm=w.to_3x3().inverted().transposed();data=o.data.color_attributes['Color'].data
+        # Colours are read and written in one go: one by one takes twenty times longer.
+        cols=np.empty(len(data)*4,dtype=np.float32);data.foreach_get('color',cols);cols=cols.reshape(-1,4)
         for v in o.data.vertices:
             n=(nm@v.normal).normalized();p=w@v.co+n*.012;hit=tot=0
             for d in dirs:
@@ -125,7 +128,8 @@ def bake(root,ground=True,radius=.9,power=.62,samples=20):
                 tot+=k;q=tree.ray_cast(p,d,radius)[3]
                 if q is not None:hit+=k*(1-q/radius)
             f=1-power*hit/max(tot,1e-6)
-            c=data[v.index].color;data[v.index].color=(c[0]*f,c[1]*f,c[2]*f*(1+.05*(1-f)),1)
+            c=cols[v.index];c[0]*=f;c[1]*=f;c[2]*=f*(1+.05*(1-f));c[3]=1
+        data.foreach_set('color',cols.ravel())
 
 def prop(name,build,parts=('main',),spot=[0],**kw):
     """Models one prop away from the others. build receives a Surface for every part."""
@@ -134,7 +138,7 @@ def prop(name,build,parts=('main',),spot=[0],**kw):
     surfaces={p:Surface(root,name+'_'+p,finish.get(p,'satin')) for p in parts}
     build(*surfaces.values())
     for s in surfaces.values():s.finish_mesh()
-    if kw.get('ao',True):bake(root,**{k:v for k,v in kw.items() if k in ('ground','radius','power','samples')})
+    if kw.get('ao',True):bake(root,**{k:v for k,v in kw.items() if k in ('ground','radius','power','samples','skip')})
     return root
 
 def export(name,folder='paintball'):
