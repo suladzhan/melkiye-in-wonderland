@@ -4,7 +4,7 @@ import {loadHazards,hazard,impact,moveHazard} from './hazards.js';
 import {releaseBody} from './skinning.js'
 import {setupGallery} from './gallery.js';
 import {createTrack,createSave,STEP,MAX_SPEED,SPACING as ROW_SPACING,lanes as LANES,JUMP_DURATION,SLIDE_DURATION} from './runner.js';
-import {bindControls} from './input.js';
+import {bindControls,lockZoom} from './input.js';
 import {batchSolids,pickupBatch} from './rendering.js';
 const save=createSave(()=>window.localStorage);
 let nextRow, pickups, resetInput, collisionFrame, vehicleIndex;
@@ -1509,6 +1509,7 @@ function pruneBehind(arr) {
   }
 }
 
+lockZoom();
 if(import.meta.env.PROD && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline',error));
 }

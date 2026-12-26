@@ -1,4 +1,9 @@
-﻿export function bindControls(canvas,active,perform){
+﻿// iPhones ignore the zoom limits of the viewport tag, and a held finger opens the image menu on Android.
+export function lockZoom(){
+  for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,e=>e.preventDefault(),{passive:false})
+  document.addEventListener('contextmenu',e=>{if(e.pointerType==='touch')e.preventDefault()})
+}
+export function bindControls(canvas,active,perform){
   const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
     ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'}
   let contact
