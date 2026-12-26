@@ -197,6 +197,14 @@ npx --yes @gltf-transform/cli@4.1.4 meshopt assets/paintball/forest.glb assets/p
 node tools/paintball_art.mjs
 ```
 
+Логотип, значки и фон главного экрана
+
+```sh
+python tools/logo.py
+node tools/icons.mjs
+python tools/cover.py
+```
+
 Кафе собирается по частям: повар с гостями, продукты и зал. Вместо `japan` подставьте `italy`, `russia`, `turkey` или `america`
 
 ```sh

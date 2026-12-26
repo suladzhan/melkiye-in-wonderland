@@ -21,10 +21,10 @@ svg{width:1.18em;height:1.18em;stroke-width:2.7;flex:none}
 .secondary{font-size:19px;background:linear-gradient(white,#daefff);box-shadow:inset 0 -4px #b6dcfa,0 5px #365794;padding:10px 26px 13px}
 .screen,.overlay,.hero,.panel,.char-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .screen,.overlay{overflow:auto;padding:72px 16px 32px;justify-content:safe center}
-#start-screen{background:url(./assets/cover.webp) center/cover;align-items:flex-start;padding:0}
-.hero{width:51%;gap:clamp(14px,3vh,34px);margin-bottom:4vh}
+#start-screen{background:url(./assets/cover.webp) center/cover;padding:0}
+.hero{width:100%;gap:clamp(14px,3vh,34px);margin-bottom:3vh}
 h1,h2,p{margin:0}
-h1{width:min(95%,76vh,740px);transform:rotate(-5deg);filter:drop-shadow(0 6px 0 white) drop-shadow(0 10px 9px #1a417350)}
+h1{width:min(62%,88vh,860px);transform:rotate(-3deg);filter:drop-shadow(0 6px 0 white) drop-shadow(0 10px 9px #1a417350)}
 h1 img{width:100%;display:block}
 #btn-start{font-size:clamp(24px,2.65vw,40px);width:min(70%,345px);border-width:5px}
 .best,#tip,.hud-pill{background:#192e60df;color:white;border:2px solid #ffffffbf;box-shadow:0 4px 10px #14336733;border-radius:99px;padding:6px 18px}
@@ -60,10 +60,10 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  .hero-choice:nth-child(4){grid-column:2/span 2}
 }
 @media(max-aspect-ratio:1/1){
- #start-screen{background-position:74% center;background-size:auto 76%;background-repeat:no-repeat;background-color:#51bef5;background-position-y:48%}
- #start-screen:before{content:'';position:absolute;inset:0;background:linear-gradient(#47b7f3 12%,transparent 29%,transparent 70%,#318aca 86%)}
- .hero{width:100%;height:100%;padding:3vh 0 6vh;margin:0;position:relative;justify-content:flex-start;gap:14px}
- h1{width:min(84%,47vh);margin-bottom:auto}
+ /* A tall screen shows the castle above the logo and the road below it. */
+ #start-screen{background-position:97% center}
+ .hero{padding-top:16vh;margin:0;gap:clamp(14px,2.6vh,30px)}
+ h1{width:min(92%,52vh)}
  #btn-start{font-size:25px}
  footer{left:0;width:100%;font-size:12px}
 }
@@ -94,7 +94,7 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 }
 @media(max-height:520px) and (orientation:landscape){
  .hero{gap:10px}
- h1{width:min(85%,78vh)}
+ h1{width:min(62%,92vh)}
  #btn-start,.best{padding-block:4px}
  footer{font-size:10px;bottom:3px}
  #character-grid{grid-template-columns:repeat(5,1fr);max-width:850px;gap:8px}
@@ -115,11 +115,6 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  .char-card strong{font-size:12px}
 }
 
-@media(max-aspect-ratio:1/1){
- .hero{padding-top:max(52px,env(safe-area-inset-top))}
- h1{width:min(79%,42vh)}
- #start-screen{background-position-y:56%}
-}
 @media(orientation:landscape){#tip{bottom:1.5%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:360px){.circle{width:39px;height:39px}.hud-pill{font-size:14px;padding:4px 7px}}

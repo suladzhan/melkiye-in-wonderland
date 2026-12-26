@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800">
+<defs>
+<linearGradient id="honey" x2="0" y2="1"><stop stop-color="#fff882"/><stop offset=".58" stop-color="#ffcc27"/><stop offset="1" stop-color="#ff941b"/></linearGradient>
+<g id="a"><path transform="translate(55.00 640.0) rotate(0.0) scale(0.7805429864253394 -0.7805429864253394)" d="M149 -9Q109 -9 87.5 13.0Q66 35 66 75V630Q66 671 89.0 692.5Q112 714 154 714Q189 714 209.5 700.5Q230 687 247 656L444 301L641 656Q659 687 679.5 700.5Q700 714 735 714Q775 714 796.5 692.5Q818 671 818 630V75Q818 35 797.0 13.0Q776 -9 735 -9Q695 -9 673.5 13.0Q652 35 652 75V382L512 139Q498 117 482.5 106.0Q467 95 441 95Q416 95 400.0 106.0Q384 117 371 139L232 380V75Q232 35 211.0 13.0Q190 -9 149 -9Z"/></g>
+<g id="b"></g>
+<g id="c"></g>
+<path id="spark" d="M0 -42 Q6 -6 34 0 Q5 5 0 42 Q-5 6 -34 0 Q-6 -5 0 -42" fill="#ffde35" stroke="white" stroke-width="6"/>
+</defs><radialGradient id="sky" cx=".5" cy=".42" r=".75"><stop stop-color="#8fe0ff"/><stop offset=".55" stop-color="#38a9f4"/><stop offset="1" stop-color="#1767cf"/></radialGradient><rect x="0" y="0" width="800" height="800" fill="url(#sky)"/><g fill="white" opacity=".13"><path d="M400 400 L1300 400 L1292 517Z"/><path d="M400 400 L1269 633 L1232 744Z"/><path d="M400 400 L1179 850 L1115 947Z"/><path d="M400 400 L1036 1036 L949 1114Z"/><path d="M400 400 L850 1179 L745 1231Z"/><path d="M400 400 L633 1269 L518 1292Z"/><path d="M400 400 L400 1300 L283 1292Z"/><path d="M400 400 L167 1269 L56 1232Z"/><path d="M400 400 L-50 1179 L-147 1115Z"/><path d="M400 400 L-236 1036 L-314 949Z"/><path d="M400 400 L-379 850 L-431 745Z"/><path d="M400 400 L-469 633 L-492 518Z"/><path d="M400 400 L-500 400 L-492 283Z"/><path d="M400 400 L-469 167 L-432 56Z"/><path d="M400 400 L-379 -50 L-315 -147Z"/><path d="M400 400 L-236 -236 L-149 -314Z"/><path d="M400 400 L-50 -379 L55 -431Z"/><path d="M400 400 L167 -469 L282 -492Z"/><path d="M400 400 L400 -500 L517 -492Z"/><path d="M400 400 L633 -469 L744 -432Z"/><path d="M400 400 L850 -379 L947 -315Z"/><path d="M400 400 L1036 -236 L1114 -149Z"/><path d="M400 400 L1179 -50 L1231 55Z"/><path d="M400 400 L1269 167 L1292 282Z"/></g>
+<g stroke-linejoin="round">
+<g id="base" stroke="#243567" stroke-width="245" fill="#243567"><use xlink:href="#a"/><use xlink:href="#b"/></g>
+<use xlink:href="#base" y="24"/>
+<use xlink:href="#a" stroke="#2b84ca" stroke-width="72" y="7"/><use xlink:href="#a" fill="white"/>
+<use xlink:href="#b" stroke="#c45019" stroke-width="72" y="8"/><use xlink:href="#b" fill="url(#honey)"/>
+<path d="" fill="#ee4355" stroke="#243567" stroke-width="12"/>
+<use xlink:href="#c" fill="white"/>
+
+</g></svg>

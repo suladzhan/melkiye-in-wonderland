@@ -7,7 +7,8 @@
 | Пальмы, кактусы, деревья и цветы | [Kenney Nature Kit 2.1](https://kenney.nl/assets/nature-kit) | CC0, nature/License.txt |
 | Иконки интерфейса | [Lucide](https://github.com/lucide-icons/lucide) | ISC и MIT, Lucide-LICENSE.txt |
 | Шрифт интерфейса и контуры букв логотипа | [Nunito](https://github.com/googlefonts/nunito) | SIL OFL, Nunito-LICENSE.txt |
-| Заставка и значок с капибарой | Созданы для игры с помощью OpenAI ImageGen | Иллюстрации проекта |
+| Фон главного экрана | Создан для игры с помощью OpenAI ImageGen, капибара убрана в tools/cover.py | Иллюстрация проекта |
+| Значок игры | Логотип, собран в tools/logo.py и tools/icons.mjs | Материалы проекта |
 | Небо, дальняя застройка, трамплины и дополнительные препятствия | Процедурные модели Three.js в horizon.js и props.js | Материалы проекта |
 | Герои, транспорт, препятствия и модули окружения | Созданы скриптами Blender из tools | Исходники cast.blend, hazards.blend и worlds.blend |
 | Футболисты, форма, мяч и стадион | Созданы для игры в tools/football.py и football/stadium.js | Модели проекта, значки Lucide |
